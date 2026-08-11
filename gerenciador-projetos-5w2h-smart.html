@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerenciador de Projetos — 5W2H + SMART</title>
+<link rel="icon" id="fIcon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%231e405a'/%3E%3Ccircle cx='50' cy='24' r='9' fill='%23fff'/%3E%3Cline x1='50' y1='33' x2='50' y2='45' stroke='%236ec8be' stroke-width='3'/%3E%3Cline x1='22' y1='45' x2='78' y2='45' stroke='%236ec8be' stroke-width='3'/%3E%3Cline x1='22' y1='45' x2='22' y2='58' stroke='%236ec8be' stroke-width='3'/%3E%3Cline x1='78' y1='45' x2='78' y2='58' stroke='%236ec8be' stroke-width='3'/%3E%3Cline x1='50' y1='45' x2='50' y2='58' stroke='%236ec8be' stroke-width='3'/%3E%3Ccircle cx='22' cy='66' r='7' fill='%236ec8be'/%3E%3Ccircle cx='50' cy='66' r='7' fill='%236ec8be'/%3E%3Ccircle cx='78' cy='66' r='7' fill='%236ec8be'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIkdlcmVuY2lhZG9yIGRlIFByb2pldG9zIC0gNVcySCArIFNNQVJUIiwgInNob3J0X25hbWUiOiAiUHJvamV0b3MgNVcySCIsICJzdGFydF91cmwiOiAiLiIsICJzY29wZSI6ICIuIiwgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmMmY0ZjYiLCAidGhlbWVfY29sb3IiOiAiIzFlNDA1YSIsICJpY29ucyI6IFt7InNyYyI6ICJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQWdBQUFBSUFDQVlBQUFEMGVOVDZBQUFQLzBsRVFWUjRuTzNkelhFYjF4YUZVZERsT09SVTVBdzBscWNLUWlFb0NFM3RzVEt3VTdFVDBSdnd3U1lnRU94RzMvKzkxdHhWZlU4MTZueThvT2luRTRlOWUvL3hlKzluQUVqenoxOS9QUFYraHBrWjNrYVdQTUE4eE1IYkRPZ0d5eDVnUGFMZ2ttSDhuNlVQa0VNTUJBZUFoUS9BV1dJUXhCM1k0Z2ZnTlVraEVIRlFTeCtBdlZhUGdhVVBaL0VEY05TcUliRGNvU3g5QUdwWktRYVdPWWpGRDBBcks0VEE5QWV3K0FIb1plWVFtUGJCTFg0QVJqRmpDUHpVK3dFZVlma0RNSklaOTlKVXhUTGpnQUhJTXN0dHdEUTNBSlkvQURPWVpWOE5YeW16REJJQXJvMThHekQwRFlEbEQ4RE1SdDVqUTViSnlBTURnRWVNZGhzdzNBMkE1US9BaWtiYmIwTUZ3R2pEQVlDU1J0cHpRMXhIakRRUUFHaWg5MWNDM1c4QUxIOEFFdlhlZjEwRG9QZmhBYUNubm51d1d3QlkvZ0RRYng5MkNRRExId0QrMDJNdk5nOEF5eDhBZnRSNlB6WU5BTXNmQUY3WGNrODJDd0RMSHdEZTFtcGZOZ2tBeXg4QXRtdXhONnNIZ09VUEFQdlYzcDlWQThEeUI0REgxZHlqMVFMQThnZUE0MnJ0MHlvQllQa0RRRGsxOW1yeEFMRDhBYUM4MHZ1MSsvOE1DQUJvcjJnQStPa2ZBT29wdVdlTEJZRGxEd0QxbGRxM1JRTEE4Z2VBZGtyc1hiOERBQUNCRGdlQW4vNEJvTDJqKy9kUUFGaitBTkRQa1Qzc0t3QUFDUFJ3QVBqcEh3RDZlM1FmUHhRQWxqOEFqT09SdmV3ckFBQUl0RHNBL1BRUEFPUFp1NTkzQllEbER3RGoyck9uZlFVQUFJRTJCNENmL2dGZ2ZGdjN0UnNBQUFpMEtRRDg5QThBODlpeXQ5MEFBRUNnTndQQVQvOEFNSiszOXJjYkFBQUlKQUFBSU5EZEFIRDlEd0R6dXJmSDNRQUFRS0JYQThCUC93QXd2OWYydVJzQUFBZ2tBQUFnME0wQWNQMFBBT3U0dGRmZEFBQkFvQjhDd0UvL0FMQ2U2LzN1QmdBQUFna0FBQWdrQUFBZzBFVUErUDRmQU5iMWNzKzdBUUNBUUFJQUFBTDlHd0N1L3dGZ2ZlZDk3d1lBQUFJSkFBQUlKQUFBSUpBQUFJQkFUNmVUWHdDRTFmMzk1Kys3LzV0ZmZ2MnR3cE1Bb3hBQXNKaEhsdjFXb2dEV0lRQmdBVFdYL212RUFNeE5BTUNrZWl6OTE0Z0JtSThBZ01tTXRQaXZDUUdZaHdDQVNZeTgrSzhKQVJpZkFJREJ6YlQ0cndrQkdOZVQ1UTlqbW5ueFh4TUNNQjUvQ0FnR3ROTHlQNTNXT3crc1FBREFZRlpkbHF1ZUMyYmxLd0FZUk5LQzlKVUE5T2NHQUFhUXRQeFBwN3p6d29nRUFIU1d1Z3hUencyakVBRFFVZm9TVEQ4LzlDUUFvQlBMNzVrNVFCOENBRHF3OUM2WkI3UW5BS0F4eSs0MmM0RzJCQUEwWk1uZFp6N1FqZ0FBZ0VBQ0FCcngwKzAyNWdSdENBQm93RkxieDd5Z1BnRUFsVmxtanpFM3FFc0FBRUFnQVFBVitTbjJHUE9EZWdRQUFBUVNBRkNKbjE3TE1FZW9Rd0FBUUNBQkFCWDRxYlVzODRUeUJBQUFCQklBVUppZlZ1c3dWeWhMQUFCQUlBRUFBSUVFQUJUa21yb3U4NFZ5QkFBQUJCSUFBQkJJQUVBaHJxZmJNR2NvUXdBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUVBQmZqR3RMZk9HNHdRQUFBUVNBQUFRU0FBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUFCQUlBRUFBSUVFQUFBRUVnQUFFRWdBQUVBZ0FRQUFnUVFBRlBETHI3LzFmb1FvNWczSENRQUFDQ1FBQUNDUUFBQ0FRQUlBQUFJSkFDakVMNmExWWM1UWhnQUFnRUFDQUFBQ0NRQW95UFYwWGVZTDVRZ0FBQWdrQUFBZ2tBQ0F3bHhUMTJHdVVKWUFBSUJBQWdBcThOTnFXZVlKNVFrQUFBZ2tBS0FTUDdXV1lZNVFod0FBZ0VBQ0FDcnkwK3N4NWdmMUNBQUFDQ1FBb0RJL3hUN0czS0F1QVFBTldHYjdtQmZVSndDZ0VVdHRHM09DTmdRQUFBUVNBTkNRbjI3dk14OW9Sd0JBWTViY2JlWUNiUWtBNk1DeXUyUWUwSjRBZ0U0c3ZXZm1BSDBJQU9nb2ZmbWxueDk2RWdEUVdlb1NURDAzakVJQXdBRFNsbUhhZVdGRVQrL2VmL3plK3lHQS8vejk1Kys5SDZFYWl4L0c0UVlBQnJQcWtsejFYREFyQVFBRFdtMVpyblllV0lHdkFHQndNMzhsWVBIRHVBUUFUR0ttRUxENFlYd0NBQ1l6Y2doWS9EQVBBUUNUR2lrRUxINllqd0NBQmZTSUFVc2Y1aVlBWURFMVk4RFNoM1VJQUFqdzRjdW5oLzY3YjUrL0ZuNFNZQlQrRGdBQUJCSUFBQkJJQUFCQUlBRUFBSUVFQUFBRUVnQUFFRWdBQUVBZ0FRQUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQVFBQWdRUUFBQVFTQUFBUVNBQUFRQ0FCQUFDQkJBQUFCQklBQUJCSUFBQkFJQUVBQUlFRUFBQUVFZ0FBRUVnQUFFQWdBUUFBZ1FRQUFBUVNBQUFRU0FBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUFCQUlBRUFBSUVFQUFBRUVnQUFFRWdBQUVBZ0FRQUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQVFBQWdRUUFBQVI2ZXZmKzQvZmVEMEU1SDc1ODZ2MEl3TUsrZmY3YSt4RW94QTBBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQlBLdkFDYmx0LzJCMGZnWEFuTnhBd0FBZ1FRQUFBUVNBQUFRU0FBQVFDQUJBQUNCQkFBQUJCSUFBQkRvNTk0UFFGdituVzZtUi85dWhQY2xrNzh6a3NFTkFBQUVFZ0FBRUVnQUFFQWdBUUFBZ1FRQUFBUVNBQUFRU0FBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUFCQUlBRUFBSUVFQUFBRUVnQUFFRWdBQUVBZ0FRQUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQVFBQWdRUUFBQVFTQUFBUVNBQUFRQ0FCQUFDQkJBQUFCQklBQUJCSUFBQkFJQUVBQUlFRUFBQUVFZ0FBRUVnQUFFQWdBUUFBZ1FRQUFBUVNBQUFRU0FBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUFCQUlBRUFBSUVFQUFBRUVnQUFFRWdBQUVBZ0FRQUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVPanAzZnVQMzNzL0JBRFExcys5SDRESGZQanlhZmQvOCszejF3cFB3Z3k4TCt6aGZjbmdCbUFTajN3ZzMrSUR1eTd2QzN0NFh6SUpnSUhWK0ZDK3hvZDFmdDRYOXZDK0lBQUcxUEtEZWMwSGRUN2VGL2J3dm5BbUFBYlM4NE41elFkMWZONFg5dkMrY0UwQURHQ2tEK1kxSDlUeGVGL1l3L3ZDYXdSQVJ5Ti9NSy81b1BibmZXRVA3d3R2OFllQU9wbnB3M2s2emZlOHE1bHQvck05NzJwbW0vOXN6N3NLQWREQnJDLzdyTTg5dTFublB1dHp6MjdXdWMvNjNEUHpGVUJESzczZ3J1enE4NzZ3aC9lRnZkd0FOTExTaC9OMFd1ODhvMWx0dnF1ZFp6U3J6WGUxODR4S0FEU3c2c3U4NnJsNlczV3VxNTZydDFYbnV1cTVSaUlBS2x2OUpWNzlmSzJ0UHMvVno5ZmE2dk5jL1h5OUNZQ0tVbDdlbEhQV2xqTEhsSFBXbGpMSGxIUDJJQUFBSUpBQXFDU3RXdFBPVzFyYS9OTE9XMXJhL05MTzI0b0FxQ0QxWlUwOTkxR3BjMHM5OTFHcGMwczlkMDBDb0xEMGx6VDkvSHVsenl2OS9IdWx6eXY5L0tVSkFBQUlKQUFLVXFmUHpHRWJjM3BtRHR1WTB6TnpLRWNBQUVBZ0FWQ0lLcjFrSHZlWnp5WHp1TTk4THBsSEdRSUFBQUlKZ0FMVTZHM21jcHU1M0dZdXQ1bkxiZVp5bkFBQWdFQUM0Q0FWZXAvNVhES1ArOHpua25uY1p6N0hDQUFBQ0NRQUFDQ1FBRGpBOWRNMjV2VE1ITFl4cDJmbXNJMDVQVTRBQUVBZ0FRQUFnUVFBQUFRU0FBL3l2ZE0rNmZOS1AvOWU2Zk5LUC85ZTV2VVlBUUFBZ1FRQUFBUVNBQUFRU0FBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUFCQUlBRUFBSUVFQUFBRUVnQUFFRWdBQUVBZ0FmQ2diNSsvOW42RXFhVFBLLzM4ZTZYUEsvMzhlNW5YWXdRQUFBUVNBQUFRU0FBQVFDQUJjSUR2bmJZeHAyZm1zSTA1UFRPSGJjenBjUUlBQUFJSkFBQUlKQUFPY3YxMG4vbGNNby83ek9lU2VkeG5Qc2NJQUFBSUpBQUtVS0czbWN0dDVuS2J1ZHhtTHJlWnkzRUNBQUFDQ1lCQzFPZ2w4N2pQZkM2WngzM21jOGs4eWhBQUFCQklBQlNrU3ArWnd6Ym05TXdjdGpHblorWlFqZ0FBZ0VBQ29MRDBPazAvLzE3cDgwby8vMTdwODBvL2Yya0NvSUxVbHpUMTNFZWx6aTMxM0VlbHppMzEzRFVKZ0VyU1h0YTA4NWFXTnIrMDg1YVdOciswODdZaUFBQWdrQUNvS0tWYVU4NVpXOG9jVTg1Wlc4b2NVODdaZ3dDb2JQV1hkL1h6dGJiNlBGYy9YMnVyejNQMTgvVW1BQnBZOVNWZTlWeTlyVHJYVmMvVjI2cHpYZlZjSXhFQWphejJNcTkybnRHc050L1Z6ak9hMWVhNzJubEc5ZlR1L2NmdnZSOGl6WWN2bjNvL3dzTjhNTnZ6dnJDSDk0V3QzQUIwTU90TFB1dHp6MjdXdWMvNjNMT2JkZTZ6UHZmTUJFQW5zNzNzc3ozdmFtYWIvMnpQdTVyWjVqL2I4NjdDVndBREdQbkt6Z2R6UE40WDl2Qys4Qm9CTUpDUlBxZyttT1B6dnJDSDk0VnJBbUJBUFQrb1Bwano4YjZ3aC9lRk13RXdzSllmVkIvTStYbGYyTVA3Z2dDWVJJMFBxdy9sdXJ3djdPRjl5U1FBSnZYSUI5WUhNcGYzaFQyOEx4a0VBQUFFOG5jQUFDQ1FBQUNBUUFJQUFBSUpBQUFJSkFBQUlKQUFBSUJBQWdBQUFna0FBQWdrQUFBZ2tBQUFnRUFDQUFBQ0NRQUFDQ1FBQUNDUUFBQ0FRQUlBQUFJSkFBQUlKQUFBSUpBQUFJQkFBZ0FBQWdrQUFBZ2tBQUFna0FBQWdFQUNBQUFDQ1FBQUNDUUFBQ0NRQUFDQVFBSUFBQUlKQUFBSUpBQUFJSkFBQUlCQUFnQUFBZ2tBQUFna0FBQWdrQUFBZ0VBQ0FBQUNDUUFBQ0NRQUFDQ1FBQUNBUUFJQUFBSUpBQUFJSkFBQUlKQUFBSUJBQWdBQUFna0FBQWdrQUFBZ2tBQUFnRUFDQUFBQ0NRQUFDQ1FBQUNDUUFBQ0FRQUlBQUFJSkFBQUk5Tk0vZi8zeDFQc2hBSUMyM0FBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUFCQUlBRUFBSUYrT3AxT0ovOFVFQUJ5L1BQWEgwOXVBQUFna0FBQWdFQUNBQUFDQ1FBQUNQUnZBUGhGUUFCWTMzbmZ1d0VBZ0VBQ0FBQUNYUVNBcndFQVlGMHY5N3diQUFBSUpBQUFJSkFBQUlCQVB3U0Ezd01BZ1BWYzczYzNBQUFRNkdZQXVBVUFnSFhjMnV0dUFBQWdrQUFBZ0VDdkJvQ3ZBUUJnZnEvdGN6Y0FBQkRvYmdDNEJRQ0FlZDNiNDI0QUFDQ1FBQUNBUUc4R2dLOEJBR0ErYisxdk53QUFFR2hUQUxnRkFJQjViTm5iYmdBQUlORG1BSEFMQUFEajI3cXYzUUFBUUtCZEFlQVdBQURHdFdkUDc3NEJFQUVBTUo2OSs5bFhBQUFRNktFQWNBc0FBT040WkM4L2ZBTWdBZ0NndjBmM3NhOEFBQ0RRb1FCd0N3QUEvUnpadzRkdkFFUUFBTFIzZFAvNkNnQUFBaFVKQUxjQUFOQk9pYjFiN0FaQUJBQkFmYVgyYmRHdkFFUUFBTlJUY3MvNkhRQUFDRlE4QU53Q0FFQjVwZmRybFJzQUVRQUE1ZFRZcTlXK0FoQUJBSEJjclgxYTlYY0FSQUFBUEs3bUhxMytTNEFpQUFEMnE3MC9tL3dyQUJFQUFOdTEySnZOL2htZ0NBQ0F0N1hhbDAzL0RvQUlBSURYdGR5VHpmOFFrQWdBZ0IrMTNvOWQvaEtnQ0FDQS8vVFlpOTMrRkxBSUFJQisrN0RyL3d0QUJBQ1FyT2NlN1A0L0F4SUJBQ1RxdmYrR1dyN3Yzbi84M3ZzWkFLQ20zb3YvclBzTndFdWpEQVVBYWhocHp3MFZBS2ZUV01NQmdGSkcyMjlEUGN3MVh3a0FNTHZSRnYvWmNEY0FMNDA2TkFEWVl1UTlOdXlEWFhNYkFNQXNSbDc4WjBQZkFMdzB3ekFCWUpaOU5jVkRYbk1iQU1Cb1psbjhaOVBjQUx3MDI1QUJXTnVNZTJtNkI3N21OZ0NBWG1aYy9HZlRQdmcxSVFCQUt6TXYvclBwRDNCTkNBQlF5d3FMLzJ5Wmc5d2lCZ0E0YXFXbC85S1NoN29tQkFEWWE5WEZmN2IwNFc0UkF3QzhadldsLzFMTVFhOEpBUURPa2hiL1dkeUJYeU1JQUhJa0x2eHI4UU80UlF3QXJNZlN2MlFZRzRrQ2dIbFk5bS83SC9pUUpPQTc3SEU2QUFBQUFFbEZUa1N1UW1DQyIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAiYW55In0sIHsic3JjIjogImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBZ0FBQUFJQUNBWUFBQUQwZU5UNkFBQVAvMGxFUVZSNG5PM2R6WEViMXhhRlVkRGxPT1JVNUF3MGxxY0tRaUVvQ0UzdHNUS3dVN0VUMFJ2d3dTWWdFT3hHMy8rOTF0eFZmVTgxNm55OG9PaW5FNGU5ZS8veGUrOW5BRWp6ejE5L1BQVitocGtaM2thV1BNQTh4TUhiRE9nR3l4NWdQYUxna21IOG42VVBrRU1NQkFlQWhRL0FXV0lReEIzWTRnZmdOVWtoRUhGUVN4K0F2VmFQZ2FVUFovRURjTlNxSWJEY29TeDlBR3BaS1FhV09ZakZEMEFySzRUQTlBZXcrQUhvWmVZUW1QYkJMWDRBUmpGakNQelUrd0VlWWZrRE1KSVo5OUpVeFRMamdBSElNc3R0d0RRM0FKWS9BRE9ZWlY4Tlh5bXpEQklBcm8xOEd6RDBEWURsRDhETVJ0NWpRNWJKeUFNRGdFZU1kaHN3M0EyQTVRL0Fpa2JiYjBNRndHakRBWUNTUnRwelExeEhqRFFRQUdpaDkxY0MzVzhBTEg4QUV2WGVmMTBEb1BmaEFhQ25ubnV3V3dCWS9nRFFieDkyQ1FETEh3RCswMk12Tmc4QXl4OEFmdFI2UHpZTkFNc2ZBRjdYY2s4MkN3RExId0RlMW1wZk5na0F5eDhBdG11eE42c0hnT1VQQVB2VjNwOVZBOER5QjRESDFkeWoxUUxBOGdlQTQycnQweW9CWVBrRFFEazE5bXJ4QUxEOEFhQzgwdnUxKy84TUNBQm9yMmdBK09rZkFPb3B1V2VMQllEbER3RDFsZHEzUlFMQThnZUFka3JzWGI4REFBQ0JEZ2VBbi80Qm9MMmorL2RRQUZqK0FORFBrVDNzS3dBQUNQUndBUGpwSHdENmUzUWZQeFFBbGo4QWpPT1J2ZXdyQUFBSXREc0EvUFFQQU9QWnU1OTNCWURsRHdEajJyT25mUVVBQUlFMkI0Q2YvZ0ZnZkZ2M3RSc0FBQWkwS1FEODlBOEE4OWl5dDkwQUFFQ2dOd1BBVC84QU1KKzM5cmNiQUFBSUpBQUFJTkRkQUhEOUR3RHp1cmZIM1FBQVFLQlhBOEJQL3dBd3Y5ZjJ1UnNBQUFna0FBQWcwTTBBY1AwUEFPdTR0ZGZkQUFCQW9COEN3RS8vQUxDZTYvM3VCZ0FBQWdrQUFBZ2tBQUFnMEVVQStQNGZBTmIxY3MrN0FRQ0FRQUlBQUFMOUd3Q3Uvd0ZnZmVkOTd3WUFBQUlKQUFBSUpBQUFJSkFBQUlCQVQ2ZVRYd0NFMWYzOTUrKzcvNXRmZnYydHdwTUFveEFBc0poSGx2MVdvZ0RXSVFCZ0FUV1gvbXZFQU14TkFNQ2tlaXo5MTRnQm1JOEFnTW1NdFBpdkNRR1lod0NBU1l5OCtLOEpBUmlmQUlEQnpiVDRyd2tCR05lVDVROWptbm54WHhNQ01CNS9DQWdHdE5MeVA1M1dPdytzUUFEQVlGWmRscXVlQzJibEt3QVlSTktDOUpVQTlPY0dBQWFRdFB4UHA3enp3b2dFQUhTV3VneFR6dzJqRUFEUVVmb1NURDgvOUNRQW9CUEw3NWs1UUI4Q0FEcXc5QzZaQjdRbkFLQXh5KzQyYzRHMkJBQTBaTW5kWno3UWpnQUFnRUFDQUJyeDArMDI1Z1J0Q0FCb3dGTGJ4N3lnUGdFQWxWbG1qekUzcUVzQUFFQWdBUUFWK1NuMkdQT0RlZ1FBQUFRU0FGQ0puMTdMTUVlb1F3QUFRQ0FCQUJYNHFiVXM4NFR5QkFBQUJCSUFVSmlmVnVzd1Z5aExBQUJBSUFFQUFJRUVBQlRrbXJvdTg0VnlCQUFBQkJJQUFCQklBRUFocnFmYk1HY29Rd0FBUUNBQkFBQ0JCQUFBQkJJQUFCQklBRUFCZmpHdExmT0c0d1FBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQVFBQWdRUUFGUERMcjcvMWZvUW81ZzNIQ1FBQUNDUUFBQ0NRQUFDQVFBSUFBQUlKQUNqRUw2YTFZYzVRaGdBQWdFQUNBQUFDQ1FBb3lQVjBYZVlMNVFnQUFBZ2tBQUFna0FDQXdseFQxMkd1VUpZQUFJQkFBZ0FxOE5OcVdlWUo1UWtBQUFna0FLQVNQN1dXWVk1UWh3QUFnRUFDQUNyeTArc3g1Z2YxQ0FBQUNDUUFvREkveFQ3RzNLQXVBUUFOV0diN21CZlVKd0NnRVV0dEczT0NOZ1FBQUFRU0FOQ1FuMjd2TXg5b1J3QkFZNWJjYmVZQ2JRa0E2TUN5dTJRZTBKNEFnRTRzdldmbUFIMElBT2dvZmZtbG54OTZFZ0RRV2VvU1REMDNqRUlBd0FEU2xtSGFlV0ZFVCsvZWYvemUreUdBLy96OTUrKzlINkVhaXgvRzRRWUFCclBxa2x6MVhEQXJBUUFEV20xWnJuWWVXSUd2QUdCd00zOGxZUEhEdUFRQVRHS21FTEQ0WVh3Q0FDWXpjZ2hZL0RBUEFRQ1RHaWtFTEg2WWp3Q0FCZlNJQVVzZjVpWUFZREUxWThEU2gzVUlBQWp3NGN1bmgvNjdiNSsvRm40U1lCVCtEZ0FBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQVFBQWdRUUFBQVFTQUFBUVNBQUFRQ0FCQUFDQkJBQUFCQklBQUJCSUFBQkFJQUVBQUlFRUFBQUVFZ0FBRUVnQUFFQWdBUUFBZ1FRQUFBUVNBQUFRU0FBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUFCQUlBRUFBSUVFQUFBRUVnQUFFRWdBQUVBZ0FRQUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQVFBQWdRUUFBQVFTQUFBUVNBQUFRQ0FCQUFDQkJBQUFCQklBQUJCSUFBQkFJQUVBQUlFRUFBQUVFZ0FBRUVnQUFFQWdBUUFBZ1FRQUFBUjZldmYrNC9mZUQwRTVINzU4NnYwSXdNSytmZjdhK3hFb3hBMEFBQVFTQUFBUVNBQUFRQ0FCQUFDQkJBQUFCUEt2QUNibHQvMkIwZmdYQW5OeEF3QUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCRG81OTRQUUZ2K25XNm1SLzl1aFBjbGs3OHprc0VOQUFBRUVnQUFFRWdBQUVBZ0FRQUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQVFBQWdRUUFBQVFTQUFBUVNBQUFRQ0FCQUFDQkJBQUFCQklBQUJCSUFBQkFJQUVBQUlFRUFBQUVFZ0FBRUVnQUFFQWdBUUFBZ1FRQUFBUVNBQUFRU0FBQVFDQUJBQUNCQkFBQUJCSUFBQkJJQUFCQUlBRUFBSUVFQUFBRUVnQUFFRWdBQUVBZ0FRQUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQVFBQWdRUUFBQVFTQUFBUVNBQUFRQ0FCQUFDQkJBQUFCQklBQUJCSUFBQkFJQUVBQUlFRUFBQUVFZ0FBRU9qcDNmdVAzM3MvQkFEUTFzKzlINERIZlBqeWFmZC84KzN6MXdwUHdneThMK3poZmNuZ0JtQVNqM3dnMytJRHV5N3ZDM3Q0WHpJSmdJSFYrRkMreG9kMWZ0NFg5dkMrSUFBRzFQS0RlYzBIZFQ3ZUYvYnd2bkFtQUFiUzg0TjV6UWQxZk40WDl2QytjRTBBREdDa0QrWTFIOVR4ZUYvWXcvdkNhd1JBUnlOL01LLzVvUGJuZldFUDd3dHY4WWVBT3BucHczazZ6ZmU4cTVsdC9yTTk3MnBtbS85c3o3c0tBZERCckMvN3JNODl1MW5uUHV0enoyN1d1Yy82M0RQekZVQkRLNzNncnV6cTg3NndoL2VGdmR3QU5MTFNoL04wV3U4OG8xbHR2cXVkWnpTcnpYZTE4NHhLQURTdzZzdTg2cmw2VzNXdXE1NnJ0MVhudXVxNVJpSUFLbHY5SlY3OWZLMnRQcy9WejlmYTZ2TmMvWHk5Q1lDS1VsN2VsSFBXbGpMSGxIUFdsakxIbEhQMklBQUFJSkFBcUNTdFd0UE9XMXJhL05MT1cxcmEvTkxPMjRvQXFDRDFaVTA5OTFHcGMwczk5MUdwYzBzOWQwMENvTEQwbHpUOS9IdWx6eXY5L0h1bHp5djkvS1VKQUFBSUpBQUtVcWZQekdFYmMzcG1EdHVZMHpOektFY0FBRUFnQVZDSUtyMWtIdmVaenlYenVNOThMcGxIR1FJQUFBSUpnQUxVNkczbWNwdTUzR1l1dDVuTGJlWnluQUFBZ0VBQzRDQVZlcC81WERLUCs4em5rbm5jWno3SENBQUFDQ1FBQUNDUUFEakE5ZE0yNXZUTUhMWXhwMmZtc0kwNVBVNEFBRUFnQVFBQWdRUUFBQVFTQUEveXZkTSs2Zk5LUC85ZTZmTktQLzllNXZVWUFRQUFnUVFBQUFRU0FBQVFTQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRUVBQUFFRWdBQUVFZ0FBRUFnQWZDZ2I1Ky85bjZFcWFUUEsvMzhlNlhQSy8zOGU1blhZd1FBQUFRU0FBQVFTQUFBUUNBQmNJRHZuYll4cDJmbXNJMDVQVE9IYmN6cGNRSUFBQUlKQUFBSUpBQU9jdjEwbi9sY01vLzd6T2VTZWR4blBzY0lBQUFJSkFBS1VLRzNtY3R0NW5LYnVkeG1McmVaeTNFQ0FBQUNDWUJDMU9nbDg3alBmQzZaeDMzbWM4azh5aEFBQUJCSUFCU2tTcCtad3pibTlNd2N0akduWitaUWpnQUFnRUFDb0xEME9rMC8vMTdwODBvLy8xN3A4MG8vZjJrQ29JTFVselQxM0VlbHppMzEzRWVsemkzMTNEVUpnRXJTWHRhMDg1YVdOciswODVhV05yKzA4N1lpQUFBZ2tBQ29LS1ZhVTg1Wlc4b2NVODVaVzhvY1U4N1pnd0NvYlBXWGQvWHp0YmI2UEZjL1gydXJ6M1AxOC9VbUFCcFk5U1ZlOVZ5OXJUclhWYy9WMjZwelhmVmNJeEVBamF6Mk1xOTJudEdzTnQvVnpqT2ExZWE3Mm5sRzlmVHUvY2Z2dlI4aXpZY3ZuM28vd3NOOE1Odnp2ckNIOTRXdDNBQjBNT3RMUHV0enoyN1d1Yy82M0xPYmRlNnpQdmZNQkVBbnM3M3NzejN2YW1hYi8yelB1NXJaNWovYjg2N0NWd0FER1BuS3pnZHpQTjRYOXZDKzhCb0JNSkNSUHFnK21PUHp2ckNIOTRWckFtQkFQVCtvUHBqejhiNndoL2VGTXdFd3NKWWZWQi9NK1hsZjJNUDdnZ0NZUkkwUHF3L2x1cnd2N09GOXlTUUFKdlhJQjlZSE1wZjNoVDI4THhrRUFBQUU4bmNBQUNDUUFBQ0FRQUlBQUFJSkFBQUlKQUFBSUpBQUFJQkFBZ0FBQWdrQUFBZ2tBQUFna0FBQWdFQUNBQUFDQ1FBQUNDUUFBQ0NRQUFDQVFBSUFBQUlKQUFBSUpBQUFJSkFBQUlCQUFnQUFBZ2tBQUFna0FBQWdrQUFBZ0VBQ0FBQUNDUUFBQ0NRQUFDQ1FBQUNBUUFJQUFBSUpBQUFJSkFBQUlKQUFBSUJBQWdBQUFna0FBQWdrQUFBZ2tBQUFnRUFDQUFBQ0NRQUFDQ1FBQUNDUUFBQ0FRQUlBQUFJSkFBQUlKQUFBSUpBQUFJQkFBZ0FBQWdrQUFBZ2tBQUFna0FBQWdFQUNBQUFDQ1FBQUNDUUFBQ0NRQUFDQVFBSUFBQUlKQUFBSTlOTS9mLzN4MVBzaEFJQzIzQUFBUUNBQkFBQ0JCQUFBQkJJQUFCQklBQUJBSUFFQUFJRitPcDFPSi84VUVBQnkvUFBYSDA5dUFBQWdrQUFBZ0VBQ0FBQUNDUUFBQ1BSdkFQaEZRQUJZMzNuZnV3RUFnRUFDQUFBQ1hRU0Fyd0VBWUYwdjk3d2JBQUFJSkFBQUlKQUFBSUJBUHdTQTN3TUFnUFZjNzNjM0FBQVE2R1lBdUFVQWdIWGMydXR1QUFBZ2tBQUFnRUN2Qm9DdkFRQmdmcS90Y3pjQUFCRG9iZ0M0QlFDQWVkM2I0MjRBQUNDUUFBQ0FRRzhHZ0s4QkFHQStiKzF2TndBQUVHaFRBTGdGQUlCNWJObmJiZ0FBSU5EbUFIQUxBQURqMjdxdjNRQUFRS0JkQWVBV0FBREd0V2RQNzc0QkVBRUFNSjY5KzlsWEFBQVE2S0VBY0FzQUFPTjRaQzgvZkFNZ0FnQ2d2MGYzc2E4QUFDRFFvUUJ3Q3dBQS9Selp3NGR2QUVRQUFMUjNkUC82Q2dBQUFoVUpBTGNBQU5CT2liMWI3QVpBQkFCQWZhWDJiZEd2QUVRQUFOUlRjcy82SFFBQUNGUThBTndDQUVCNXBmZHJsUnNBRVFBQTVkVFlxOVcrQWhBQkFIQmNyWDFhOVhjQVJBQUFQSzdtSHEzK1M0QWlBQUQycTcwL20vd3JBQkVBQU51MTJKdk4vaG1nQ0FDQXQ3WGFsMDMvRG9BSUFJRFh0ZHlUemY4UWtBZ0FnQisxM285ZC9oS2dDQUNBLy9UWWk5MytGTEFJQUlCKys3RHIvd3RBQkFDUXJPY2U3UDQvQXhJQkFDVHF2ZitHV3I3djNuLzgzdnNaQUtDbTNvdi9yUHNOd0V1akRBVUFhaGhwencwVkFLZlRXTU1CZ0ZKRzIyOURQY3cxWHdrQU1MdlJGdi9aY0RjQUw0MDZOQURZWXVROU51eURYWE1iQU1Bc1JsNzhaMFBmQUx3MHd6QUJZSlo5TmNWRFhuTWJBTUJvWmxuOFo5UGNBTHcwMjVBQldOdU1lMm02Qjc3bU5nQ0FYbVpjL0dmVFB2ZzFJUUJBS3pNdi9yUHBEM0JOQ0FCUXl3cUwvMnlaZzl3aUJnQTRhcVdsLzlLU2g3b21CQURZYTlYRmY3YjA0VzRSQXdDOFp2V2wvMUxNUWE4SkFRRE9raGIvV2R5Qlh5TUlBSElrTHZ4cjhRTzRSUXdBck1mU3YyUVlHNGtDZ0hsWTltLzdIL2lRSk9BNzdIRTZBQUFBQUVsRlRrU3VRbUNDIiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9wbmciLCAicHVycG9zZSI6ICJtYXNrYWJsZSJ9XX0=">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Projetos 5W2H">
+<meta name="theme-color" content="#1e405a">
+<style>
+  :root{
+    --bg:#f2f4f6; --panel:#ffffff; --ink:#1c2733; --muted:#64748b;
+    --azul:#1e405a; --azul-cl:#2c5c82; --verde:#2f9e6e; --amarelo:#d99a1f;
+    --vermelho:#c94f4f; --cinza:#8a97a3; --borda:#e2e6ea; --accent:#6ec8be;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  #app{display:flex;min-height:100vh;}
+  /* Sidebar */
+  #sidebar{width:230px;flex-shrink:0;background:var(--azul);color:#fff;display:flex;flex-direction:column;padding:18px 0;}
+  #sidebar .logo{padding:0 18px 18px;font-weight:700;font-size:16px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:12px;}
+  #sidebar .logo small{display:block;font-weight:400;opacity:.7;font-size:11px;margin-top:2px;}
+  .navbtn{display:flex;align-items:center;gap:10px;padding:11px 18px;cursor:pointer;color:#dce7ee;font-size:14px;border-left:3px solid transparent;}
+  .navbtn:hover{background:rgba(255,255,255,.08);}
+  .navbtn.active{background:rgba(255,255,255,.13);border-left-color:var(--accent);color:#fff;font-weight:600;}
+  #sidebar .spacer{flex:1;}
+  #sidebar .foot{padding:10px 18px;font-size:11px;opacity:.55;}
+  /* Main */
+  #main{flex:1;padding:22px 28px;overflow-x:auto;}
+  h1{font-size:20px;margin:0 0 4px;}
+  h2{font-size:16px;margin:0 0 10px;color:var(--azul);}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  input[type=text],input[type=date],input[type=number],select,textarea{
+    font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--borda);border-radius:7px;background:#fff;color:var(--ink);
+  }
+  textarea{width:100%;resize:vertical;min-height:60px;}
+  .btn{background:var(--azul);color:#fff;border:none;padding:9px 16px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;}
+  .btn:hover{background:var(--azul-cl);}
+  .btn.secundario{background:#fff;color:var(--azul);border:1px solid var(--azul);}
+  .btn.perigo{background:var(--vermelho);}
+  .btn.pequeno{padding:5px 10px;font-size:12px;}
+  .chip{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;color:#fff;}
+  .chip.nao_iniciado{background:var(--cinza);}
+  .chip.em_andamento{background:var(--azul-cl);}
+  .chip.concluido{background:var(--verde);}
+  .chip.bloqueado{background:var(--vermelho);}
+  .chip.atrasado{background:var(--vermelho);}
+  .chip.proximo{background:var(--amarelo);}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  th,td{padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid var(--borda);}
+  th{background:#eef1f4;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;}
+  tr.linha-projeto{cursor:pointer;}
+  tr.linha-projeto:hover{background:#f7fafc;}
+  .barra{width:110px;height:8px;background:#e6e9ec;border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px;}
+  .barra > div{height:100%;background:var(--verde);}
+  .pct{font-size:12px;color:var(--muted);font-weight:600;}
+  .card{background:var(--panel);border-radius:10px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:16px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .campo{margin-bottom:10px;}
+  .campo label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600;}
+  .campo input,.campo select,.campo textarea{width:100%;}
+  .breadcrumb{font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .breadcrumb a{color:var(--azul-cl);cursor:pointer;text-decoration:none;}
+  .breadcrumb a:hover{text-decoration:underline;}
+  .tabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:2px solid var(--borda);}
+  .tab{padding:9px 16px;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;}
+  .tab.active{color:var(--azul);font-weight:700;border-bottom-color:var(--azul);}
+  .item-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--borda);background:#fff;}
+  .item-row:last-child{border-bottom:none;}
+  .item-row .nome{flex:1;font-size:13.5px;}
+  .item-row .nome small{display:block;color:var(--muted);font-weight:400;font-size:11px;}
+  .item-list{background:var(--panel);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .overlay{position:fixed;inset:0;background:rgba(20,30,40,.45);display:flex;align-items:center;justify-content:center;z-index:50;}
+  .modal{background:#fff;border-radius:12px;padding:22px 26px;width:460px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.25);}
+  .modal h3{margin-top:0;}
+  .modal .acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+  .hidden{display:none !important;}
+  .arvore{font-size:13.5px;}
+  .arvore ul{list-style:none;margin:0;padding-left:22px;border-left:1px dashed var(--borda);}
+  .arvore li{margin:4px 0;}
+  .no-arvore{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer;}
+  .no-arvore:hover{background:#eef3f6;}
+  .no-arvore .nomearv{font-weight:600;}
+  .toggler{width:16px;display:inline-block;text-align:center;color:var(--muted);cursor:pointer;}
+  .empty{color:var(--muted);font-size:13px;padding:20px;text-align:center;}
+  .search-wrap{position:relative;}
+  .badge-count{background:var(--accent);color:#0e2a30;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;}
+  .fieldnote{font-size:11px;color:var(--muted);margin-top:2px;}
+  .status-select{border:none;background:transparent;font-weight:600;cursor:pointer;}
+  select.status-select.nao_iniciado{color:var(--cinza);}
+  select.status-select.em_andamento{color:var(--azul-cl);}
+  select.status-select.concluido{color:var(--verde);}
+  select.status-select.bloqueado{color:var(--vermelho);}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sidebar">
+    <div class="logo">📁 Gerenciador de Projetos<small>5W2H + SMART</small></div>
+    <div class="navbtn active" data-nav="ativos">📋 Projetos Ativos</div>
+    <div class="navbtn" data-nav="arvore">🌳 Árvore Geral</div>
+    <div class="navbtn" data-nav="backup">💾 Backup</div>
+    <div class="spacer"></div>
+    <div class="foot">Offline · dados salvos neste navegador</div>
+  </div>
+  <div id="main"></div>
+</div>
+
+<script>
+/* ======================= DADOS ======================= */
+const DB_KEY = 'gp5w2h_db_v1';
+let db = carregarDB();
+let uiState = { tela:'ativos', projetoAtualId:null, tab:'itens', filtro:'todos', busca:'', arvoreExpand:{} };
+
+function carregarDB(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { projects: {} };
+}
+function salvarDB(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function uid(){ return 'p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function novoProjeto(dados, parentId){
+  const id = uid();
+  db.projects[id] = {
+    id, parentId: parentId||null,
+    nome: dados.nome||'Novo projeto',
+    descricao: dados.descricao||'',
+    objetivo: dados.objetivo||'',
+    responsavel: dados.responsavel||'',
+    dataInicio: dados.dataInicio||'',
+    prazoFinal: dados.prazoFinal||'',
+    situacao: dados.situacao||'nao_iniciado',
+    observacoes: dados.observacoes||'',
+    items: [],
+    w2h: {what:'',why:'',where:'',when:'',who:'',how:'',howmuch:''},
+    smart: {s:'',m:'',a:'',r:'',t:''},
+    createdAt: Date.now()
+  };
+  salvarDB();
+  return id;
+}
+
+/* progresso: retorna {done,total,pct} — done é fracionário (itens-filho contam fração) */
+function calcularProgresso(projectId){
+  const proj = db.projects[projectId];
+  if(!proj) return {done:0,total:0,pct:0};
+  const items = proj.items;
+  if(items.length===0) return {done:0,total:0,pct:0};
+  let done = 0;
+  items.forEach(it=>{
+    if(it.tipo==='etapa'){
+      done += (it.status==='concluido') ? 1 : 0;
+    } else if(it.tipo==='projeto' && it.childId && db.projects[it.childId]){
+      done += calcularProgresso(it.childId).pct/100;
+    }
+  });
+  const pct = (done/items.length)*100;
+  return {done, total:items.length, pct};
+}
+
+function contarConcluidosEtapas(projectId){
+  const proj = db.projects[projectId];
+  let concl=0, tot=0;
+  proj.items.forEach(it=>{
+    if(it.tipo==='etapa'){ tot++; if(it.status==='concluido') concl++; }
+  });
+  return {concl, tot};
+}
+
+function todosProjetosArray(){ return Object.values(db.projects).sort((a,b)=>a.createdAt-b.createdAt); }
+function filhosDe(parentId){ return todosProjetosArray().filter(p=>p.parentId===parentId); }
+function nomeProjeto(id){ return db.projects[id] ? db.projects[id].nome : '—'; }
+
+function caminhoHierarquia(id){
+  const cam=[]; let cur = db.projects[id];
+  while(cur){ cam.unshift(cur); cur = cur.parentId ? db.projects[cur.parentId] : null; }
+  return cam;
+}
+
+function hoje(){ return new Date().toISOString().slice(0,10); }
+function diasAte(dataStr){
+  if(!dataStr) return null;
+  const d = new Date(dataStr+'T00:00:00'); const h = new Date(hoje()+'T00:00:00');
+  return Math.round((d-h)/86400000);
+}
+function estaAtrasado(proj){
+  if(!proj.prazoFinal || proj.situacao==='concluido') return false;
+  return diasAte(proj.prazoFinal) < 0;
+}
+function estaProximo(proj){
+  if(!proj.prazoFinal || proj.situacao==='concluido') return false;
+  const d = diasAte(proj.prazoFinal);
+  return d>=0 && d<=15;
+}
+
+const SITUACOES = {
+  nao_iniciado:'Não iniciado', em_andamento:'Em andamento', concluido:'Concluído', bloqueado:'Bloqueado'
+};
+const STATUS_ITEM = {
+  nao_iniciado:'Não iniciado', em_andamento:'Em andamento', concluido:'Concluído', bloqueado:'Bloqueado'
+};
+
+/* ======================= NAVEGAÇÃO ======================= */
+document.querySelectorAll('.navbtn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    uiState.tela = b.dataset.nav;
+    render();
+  });
+});
+
+function irParaProjeto(id, tab){
+  uiState.tela='detalhe'; uiState.projetoAtualId=id; uiState.tab=tab||'itens';
+  render();
+}
+
+/* ======================= RENDER PRINCIPAL ======================= */
+function render(){
+  const main = document.getElementById('main');
+  if(uiState.tela==='ativos') main.innerHTML = telaAtivos();
+  else if(uiState.tela==='detalhe') main.innerHTML = telaDetalhe(uiState.projetoAtualId);
+  else if(uiState.tela==='arvore') main.innerHTML = telaArvoreGeral();
+  else if(uiState.tela==='backup') main.innerHTML = telaBackup();
+  ligarEventos();
+}
+
+/* ---------- TELA: PROJETOS ATIVOS ---------- */
+function telaAtivos(){
+  let lista = todosProjetosArray();
+  const f = uiState.filtro;
+  if(f==='mae') lista = lista.filter(p=>!p.parentId);
+  else if(f==='filho') lista = lista.filter(p=>!!p.parentId);
+  else if(f==='andamento') lista = lista.filter(p=>p.situacao==='em_andamento');
+  else if(f==='nao_iniciado') lista = lista.filter(p=>p.situacao==='nao_iniciado');
+  else if(f==='bloqueado') lista = lista.filter(p=>p.situacao==='bloqueado');
+  else if(f==='atrasado') lista = lista.filter(estaAtrasado);
+  else if(f==='proximo') lista = lista.filter(estaProximo);
+  else if(f==='concluido') lista = lista.filter(p=>p.situacao==='concluido');
+
+  if(uiState.busca.trim()){
+    const q = uiState.busca.trim().toLowerCase();
+    lista = lista.filter(p=>p.nome.toLowerCase().includes(q) || (p.descricao||'').toLowerCase().includes(q));
+  }
+
+  const linhas = lista.map(p=>{
+    const prog = calcularProgresso(p.id);
+    const pctTxt = p.items.length ? prog.pct.toFixed(0)+'%' : '—';
+    const barraW = p.items.length ? prog.pct : 0;
+    let chipsExtra = '';
+    if(estaAtrasado(p)) chipsExtra += '<span class="chip atrasado">Atrasado</span> ';
+    else if(estaProximo(p)) chipsExtra += '<span class="chip proximo">Prazo próximo</span> ';
+    return `<tr class="linha-projeto" data-id="${p.id}">
+      <td><strong>${escapeHtml(p.nome)}</strong></td>
+      <td>${p.parentId ? escapeHtml(nomeProjeto(p.parentId)) : '—'}</td>
+      <td><div class="barra"><div style="width:${barraW}%"></div></div><span class="pct">${pctTxt}</span></td>
+      <td>${p.prazoFinal || '—'}</td>
+      <td><span class="chip ${p.situacao}">${SITUACOES[p.situacao]}</span> ${chipsExtra}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <h1>Projetos Ativos</h1>
+    <div class="sub">Todos os projetos cadastrados, independentemente do nível hierárquico.</div>
+    <div class="toolbar">
+      <button class="btn" id="btnNovoProjetoMae">+ Novo projeto</button>
+      <select id="selFiltro">
+        <option value="todos" ${uiState.filtro==='todos'?'selected':''}>Todos</option>
+        <option value="mae" ${uiState.filtro==='mae'?'selected':''}>Projetos-mãe</option>
+        <option value="filho" ${uiState.filtro==='filho'?'selected':''}>Projetos filhos</option>
+        <option value="andamento" ${uiState.filtro==='andamento'?'selected':''}>Em andamento</option>
+        <option value="nao_iniciado" ${uiState.filtro==='nao_iniciado'?'selected':''}>Não iniciados</option>
+        <option value="bloqueado" ${uiState.filtro==='bloqueado'?'selected':''}>Bloqueados</option>
+        <option value="atrasado" ${uiState.filtro==='atrasado'?'selected':''}>Atrasados</option>
+        <option value="proximo" ${uiState.filtro==='proximo'?'selected':''}>Próximos do prazo</option>
+        <option value="concluido" ${uiState.filtro==='concluido'?'selected':''}>Concluídos</option>
+      </select>
+      <input type="text" id="inpBusca" placeholder="Pesquisar projeto..." value="${escapeHtml(uiState.busca)}">
+      <span class="badge-count">${lista.length} projeto(s)</span>
+    </div>
+    ${lista.length ? `<table><thead><tr><th>Projeto</th><th>Projeto-pai</th><th>Andamento</th><th>Prazo</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>`
+      : `<div class="empty">Nenhum projeto encontrado. Clique em "+ Novo projeto" para começar.</div>`}
+  `;
+}
+
+/* ---------- TELA: DETALHE DO PROJETO ---------- */
+function telaDetalhe(id){
+  const p = db.projects[id];
+  if(!p){ uiState.tela='ativos'; return telaAtivos(); }
+  const prog = calcularProgresso(id);
+  const cam = caminhoHierarquia(id);
+  const breadcrumb = cam.map((c,i)=>{
+    if(i===cam.length-1) return `<strong>${escapeHtml(c.nome)}</strong>`;
+    return `<a data-goto="${c.id}">${escapeHtml(c.nome)}</a>`;
+  }).join(' &raquo; ');
+
+  let corpoTab = '';
+  if(uiState.tab==='itens') corpoTab = tabItens(p);
+  else if(uiState.tab==='5w2h') corpoTab = tab5w2h(p);
+  else if(uiState.tab==='smart') corpoTab = tabSmart(p);
+  else if(uiState.tab==='estrutura') corpoTab = tabEstrutura(p);
+  else if(uiState.tab==='info') corpoTab = tabInfo(p);
+
+  return `
+    <div class="breadcrumb">${breadcrumb}</div>
+    <h1>${escapeHtml(p.nome)} <span class="pct" style="font-size:16px;">— ${p.items.length? prog.pct.toFixed(0)+'%' : 'sem itens'}</span></h1>
+    <div class="sub">Responsável: ${escapeHtml(p.responsavel||'—')} · Prazo: ${p.prazoFinal||'—'} · Situação: <span class="chip ${p.situacao}">${SITUACOES[p.situacao]}</span> ${estaAtrasado(p)?'<span class="chip atrasado">Atrasado</span>':''}</div>
+    <div class="tabs">
+      <div class="tab ${uiState.tab==='itens'?'active':''}" data-tab="itens">Itens${p.items.length?' ('+p.items.length+')':''}</div>
+      <div class="tab ${uiState.tab==='5w2h'?'active':''}" data-tab="5w2h">5W2H</div>
+      <div class="tab ${uiState.tab==='smart'?'active':''}" data-tab="smart">SMART</div>
+      <div class="tab ${uiState.tab==='estrutura'?'active':''}" data-tab="estrutura">Ver estrutura</div>
+      <div class="tab ${uiState.tab==='info'?'active':''}" data-tab="info">Info geral</div>
+    </div>
+    ${corpoTab}
+  `;
+}
+
+function tabItens(p){
+  if(p.items.length===0){
+    return `<div class="toolbar"><button class="btn" id="btnNovoItem">+ Novo item</button></div><div class="empty">Nenhum item ainda. Adicione etapas ou projetos filhos.</div>`;
+  }
+  const linhas = p.items.map(it=>{
+    if(it.tipo==='etapa'){
+      return `<div class="item-row" data-itemid="${it.id}">
+        <span class="nome">${escapeHtml(it.nome)}<small>Etapa</small></span>
+        <select class="status-select ${it.status}" data-action="statusItem" data-itemid="${it.id}">
+          ${Object.entries(STATUS_ITEM).map(([k,v])=>`<option value="${k}" ${it.status===k?'selected':''}>${v}</option>`).join('')}
+        </select>
+        <button class="btn secundario pequeno" data-action="transformarProjeto" data-itemid="${it.id}">Transformar em projeto</button>
+        <button class="btn perigo pequeno" data-action="excluirItem" data-itemid="${it.id}">Excluir</button>
+      </div>`;
+    } else {
+      const childProg = it.childId && db.projects[it.childId] ? calcularProgresso(it.childId) : {pct:0};
+      const cc = it.childId && db.projects[it.childId] ? contarConcluidosEtapas(it.childId) : {concl:0,tot:0};
+      return `<div class="item-row" data-itemid="${it.id}">
+        <span class="nome" data-action="abrirFilho" data-childid="${it.childId}" style="cursor:pointer;color:var(--azul-cl);">${escapeHtml(it.nome)}<small>Projeto filho · ${childProg.pct.toFixed(0)}% (${cc.concl}/${cc.tot||'0'} etapas diretas)</small></span>
+        <div class="barra"><div style="width:${childProg.pct}%"></div></div>
+        <button class="btn secundario pequeno" data-action="mudarPai" data-itemid="${it.id}" data-childid="${it.childId}">Mudar projeto-pai</button>
+        <button class="btn perigo pequeno" data-action="excluirItem" data-itemid="${it.id}">Excluir</button>
+      </div>`;
+    }
+  }).join('');
+  return `<div class="toolbar"><button class="btn" id="btnNovoItem">+ Novo item</button></div><div class="item-list">${linhas}</div>`;
+}
+
+function tab5w2h(p){
+  const campos = [
+    ['what','WHAT — O quê?','O que precisa ser realizado?'],
+    ['why','WHY — Por quê?','Por que esse projeto precisa ser realizado?'],
+    ['where','WHERE — Onde?','Onde será realizado?'],
+    ['when','WHEN — Quando?','Quando deverá ser realizado?'],
+    ['who','WHO — Quem?','Quem será responsável?'],
+    ['how','HOW — Como?','Como será realizado?'],
+    ['howmuch','HOW MUCH — Quanto?','Qual será o custo estimado ou realizado?']
+  ];
+  const html = campos.map(([k,label,ph])=>`
+    <div class="campo">
+      <label>${label}</label>
+      <textarea data-w2h="${k}" placeholder="${ph}">${escapeHtml(p.w2h[k]||'')}</textarea>
+    </div>`).join('');
+  return `<div class="card">${html}<button class="btn" id="btnSalvar5w2h">Salvar 5W2H</button></div>`;
+}
+
+function tabSmart(p){
+  const campos = [
+    ['s','S — Específico','O que exatamente precisa ser realizado?'],
+    ['m','M — Mensurável','Como será possível medir o resultado?'],
+    ['a','A — Atingível','É possível realizar?'],
+    ['r','R — Relevante','Por que esse objetivo é importante?'],
+    ['t','T — Temporal','Qual é o prazo?']
+  ];
+  const html = campos.map(([k,label,ph])=>`
+    <div class="campo">
+      <label>${label}</label>
+      <textarea data-smart="${k}" placeholder="${ph}">${escapeHtml(p.smart[k]||'')}</textarea>
+    </div>`).join('');
+  return `<div class="card">${html}<button class="btn" id="btnSalvarSmart">Salvar SMART</button></div>`;
+}
+
+function tabInfo(p){
+  return `<div class="card">
+    <div class="grid2">
+      <div class="campo"><label>Nome do projeto</label><input type="text" data-info="nome" value="${escapeHtml(p.nome)}"></div>
+      <div class="campo"><label>Responsável</label><input type="text" data-info="responsavel" value="${escapeHtml(p.responsavel)}"></div>
+      <div class="campo"><label>Data de início</label><input type="date" data-info="dataInicio" value="${p.dataInicio}"></div>
+      <div class="campo"><label>Prazo final</label><input type="date" data-info="prazoFinal" value="${p.prazoFinal}"></div>
+      <div class="campo"><label>Situação</label>
+        <select data-info="situacao">
+          ${Object.entries(SITUACOES).map(([k,v])=>`<option value="${k}" ${p.situacao===k?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="campo"><label>Descrição</label><textarea data-info="descricao">${escapeHtml(p.descricao)}</textarea></div>
+    <div class="campo"><label>Objetivo</label><textarea data-info="objetivo">${escapeHtml(p.objetivo)}</textarea></div>
+    <div class="campo"><label>Observações</label><textarea data-info="observacoes">${escapeHtml(p.observacoes)}</textarea></div>
+    <button class="btn" id="btnSalvarInfo">Salvar informações</button>
+    ${p.parentId ? `<button class="btn secundario" id="btnTornarIndependente" style="margin-left:8px;">Tornar projeto independente</button>` : ''}
+    <button class="btn perigo" id="btnExcluirProjeto" style="margin-left:8px;">Excluir este projeto</button>
+  </div>`;
+}
+
+function tabEstrutura(p){
+  return `<div class="card arvore">${renderNoArvore(p.id, true)}</div>`;
+}
+
+function renderNoArvore(id, raiz){
+  const p = db.projects[id];
+  if(!p) return '';
+  const prog = calcularProgresso(id);
+  const filhosIds = p.items.filter(it=>it.tipo==='projeto' && it.childId).map(it=>it.childId);
+  const temFilhos = filhosIds.length>0;
+  const aberto = uiState.arvoreExpand[id] !== false; // aberto por padrão
+  let html = `<div class="no-arvore" data-action="abrirFilho" data-childid="${id}">
+      ${temFilhos ? `<span class="toggler" data-action="toggleArv" data-nodeid="${id}">${aberto?'▾':'▸'}</span>` : `<span class="toggler"></span>`}
+      <span class="nomearv">${escapeHtml(p.nome)}</span>
+      <span class="pct">${p.items.length? prog.pct.toFixed(0)+'%':'sem itens'}</span>
+    </div>`;
+  if(temFilhos && aberto){
+    html += `<ul>` + filhosIds.map(cid=>`<li>${renderNoArvore(cid,false)}</li>`).join('') + `</ul>`;
+  }
+  return html;
+}
+
+/* ---------- TELA: ÁRVORE GERAL ---------- */
+function telaArvoreGeral(){
+  const raizes = filhosDe(null);
+  if(raizes.length===0) return `<h1>Árvore Geral</h1><div class="empty">Nenhum projeto cadastrado ainda.</div>`;
+  return `<h1>Árvore Geral</h1><div class="sub">Todos os projetos-mãe e suas ramificações.</div>
+    <div class="card arvore">${raizes.map(r=>renderNoArvore(r.id,true)).join('<hr style="border:none;border-top:1px solid var(--borda);margin:10px 0;">')}</div>`;
+}
+
+/* ---------- TELA: BACKUP ---------- */
+function telaBackup(){
+  return `<h1>Backup</h1><div class="sub">Exporte para guardar uma cópia ou transferir para outro computador. Importe para restaurar.</div>
+    <div class="card">
+      <button class="btn" id="btnExportar">⬇️ Exportar backup (JSON)</button>
+      <div style="margin-top:16px;">
+        <label class="fieldnote" style="display:block;margin-bottom:6px;">Importar arquivo de backup:</label>
+        <input type="file" id="inpImportar" accept="application/json">
+      </div>
+    </div>`;
+}
+
+/* ======================= EVENTOS ======================= */
+function ligarEventos(){
+  // linhas da tabela de ativos
+  document.querySelectorAll('.linha-projeto').forEach(tr=>{
+    tr.addEventListener('click', ()=> irParaProjeto(tr.dataset.id, 'itens'));
+  });
+  const btnNovoMae = document.getElementById('btnNovoProjetoMae');
+  if(btnNovoMae) btnNovoMae.addEventListener('click', ()=> abrirModalNovoProjeto(null));
+
+  const selFiltro = document.getElementById('selFiltro');
+  if(selFiltro) selFiltro.addEventListener('change', e=>{ uiState.filtro = e.target.value; render(); });
+
+  const inpBusca = document.getElementById('inpBusca');
+  if(inpBusca) inpBusca.addEventListener('input', e=>{ uiState.busca = e.target.value; render(); });
+
+  // breadcrumb
+  document.querySelectorAll('[data-goto]').forEach(a=>{
+    a.addEventListener('click', ()=> irParaProjeto(a.dataset.goto, 'itens'));
+  });
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>{ uiState.tab = t.dataset.tab; render(); });
+  });
+
+  // itens
+  const btnNovoItem = document.getElementById('btnNovoItem');
+  if(btnNovoItem) btnNovoItem.addEventListener('click', ()=> abrirModalNovoItem(uiState.projetoAtualId));
+
+  document.querySelectorAll('[data-action="statusItem"]').forEach(sel=>{
+    sel.addEventListener('change', e=>{
+      const p = db.projects[uiState.projetoAtualId];
+      const it = p.items.find(i=>i.id===sel.dataset.itemid);
+      it.status = e.target.value;
+      salvarDB(); render();
+    });
+  });
+  document.querySelectorAll('[data-action="excluirItem"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      if(!confirm('Excluir este item? Se for um projeto filho, o projeto filho em si NÃO será apagado, apenas desvinculado.')) return;
+      const p = db.projects[uiState.projetoAtualId];
+      p.items = p.items.filter(i=>i.id!==b.dataset.itemid);
+      salvarDB(); render();
+    });
+  });
+  document.querySelectorAll('[data-action="transformarProjeto"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const p = db.projects[uiState.projetoAtualId];
+      const it = p.items.find(i=>i.id===b.dataset.itemid);
+      const childId = novoProjeto({ nome: it.nome, situacao: it.status==='concluido'?'concluido':(it.status==='bloqueado'?'bloqueado':'nao_iniciado') }, p.id);
+      it.tipo='projeto'; it.childId=childId; delete it.status;
+      salvarDB(); render();
+    });
+  });
+  document.querySelectorAll('[data-action="abrirFilho"]').forEach(el=>{
+    el.addEventListener('click', (ev)=>{ ev.stopPropagation(); irParaProjeto(el.dataset.childid, 'itens'); });
+  });
+  document.querySelectorAll('[data-action="toggleArv"]').forEach(el=>{
+    el.addEventListener('click',(ev)=>{
+      ev.stopPropagation();
+      const id = el.dataset.nodeid;
+      uiState.arvoreExpand[id] = uiState.arvoreExpand[id]===false ? true : false;
+      render();
+    });
+  });
+  document.querySelectorAll('[data-action="mudarPai"]').forEach(b=>{
+    b.addEventListener('click', ()=> abrirModalMudarPai(b.dataset.childid, b.dataset.itemid));
+  });
+
+  // 5W2H
+  const btnSalvar5w2h = document.getElementById('btnSalvar5w2h');
+  if(btnSalvar5w2h) btnSalvar5w2h.addEventListener('click', ()=>{
+    const p = db.projects[uiState.projetoAtualId];
+    document.querySelectorAll('[data-w2h]').forEach(t=>{ p.w2h[t.dataset.w2h] = t.value; });
+    salvarDB(); alert('5W2H salvo.'); render();
+  });
+  const btnSalvarSmart = document.getElementById('btnSalvarSmart');
+  if(btnSalvarSmart) btnSalvarSmart.addEventListener('click', ()=>{
+    const p = db.projects[uiState.projetoAtualId];
+    document.querySelectorAll('[data-smart]').forEach(t=>{ p.smart[t.dataset.smart] = t.value; });
+    salvarDB(); alert('SMART salvo.'); render();
+  });
+  const btnSalvarInfo = document.getElementById('btnSalvarInfo');
+  if(btnSalvarInfo) btnSalvarInfo.addEventListener('click', ()=>{
+    const p = db.projects[uiState.projetoAtualId];
+    document.querySelectorAll('[data-info]').forEach(el=>{ p[el.dataset.info] = el.value; });
+    salvarDB(); alert('Informações salvas.'); render();
+  });
+  const btnExcluirProjeto = document.getElementById('btnExcluirProjeto');
+  if(btnExcluirProjeto) btnExcluirProjeto.addEventListener('click', ()=>{
+    const p = db.projects[uiState.projetoAtualId];
+    const temFilhos = p.items.some(it=>it.tipo==='projeto');
+    if(temFilhos && !confirm('Este projeto possui projetos filhos vinculados. Excluí-lo NÃO apaga os filhos, apenas remove este projeto e o vínculo dos itens que apontavam pra ele. Deseja continuar?')) return;
+    if(!temFilhos && !confirm('Excluir este projeto definitivamente?')) return;
+    // remove referência no pai
+    if(p.parentId && db.projects[p.parentId]){
+      db.projects[p.parentId].items = db.projects[p.parentId].items.filter(it=>it.childId!==p.id);
+    }
+    const parentId = p.parentId;
+    delete db.projects[p.id];
+    salvarDB();
+    if(parentId) irParaProjeto(parentId,'itens'); else { uiState.tela='ativos'; render(); }
+  });
+  const btnTornarIndep = document.getElementById('btnTornarIndependente');
+  if(btnTornarIndep) btnTornarIndep.addEventListener('click', ()=>{
+    const p = db.projects[uiState.projetoAtualId];
+    if(p.parentId && db.projects[p.parentId]){
+      db.projects[p.parentId].items = db.projects[p.parentId].items.filter(it=>it.childId!==p.id);
+    }
+    p.parentId = null;
+    salvarDB(); render();
+  });
+
+  // backup
+  const btnExportar = document.getElementById('btnExportar');
+  if(btnExportar) btnExportar.addEventListener('click', exportarBackup);
+  const inpImportar = document.getElementById('inpImportar');
+  if(inpImportar) inpImportar.addEventListener('change', importarBackup);
+}
+
+/* ======================= MODAIS ======================= */
+function abrirModalGenerico(html){
+  const wrap = document.createElement('div');
+  wrap.className='overlay';
+  wrap.id='modalOverlay';
+  wrap.innerHTML = `<div class="modal">${html}</div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', e=>{ if(e.target===wrap) fecharModal(); });
+}
+function fecharModal(){ const m = document.getElementById('modalOverlay'); if(m) m.remove(); }
+
+function abrirModalNovoProjeto(parentId){
+  abrirModalGenerico(`
+    <h3>${parentId? 'Novo projeto filho' : 'Novo projeto'}</h3>
+    <div class="campo"><label>Nome do projeto</label><input type="text" id="mNome" placeholder="Ex: Construção do Novo Quartel"></div>
+    <div class="campo"><label>Descrição</label><textarea id="mDescricao"></textarea></div>
+    <div class="campo"><label>Objetivo</label><textarea id="mObjetivo"></textarea></div>
+    <div class="grid2">
+      <div class="campo"><label>Responsável</label><input type="text" id="mResponsavel"></div>
+      <div class="campo"><label>Situação</label>
+        <select id="mSituacao">${Object.entries(SITUACOES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+      </div>
+      <div class="campo"><label>Data de início</label><input type="date" id="mDataInicio"></div>
+      <div class="campo"><label>Prazo final</label><input type="date" id="mPrazoFinal"></div>
+    </div>
+    <div class="campo"><label>Observações</label><textarea id="mObservacoes"></textarea></div>
+    <div class="acoes">
+      <button class="btn secundario" id="mCancelar">Cancelar</button>
+      <button class="btn" id="mCriar">Criar projeto</button>
+    </div>
+  `);
+  document.getElementById('mCancelar').addEventListener('click', fecharModal);
+  document.getElementById('mCriar').addEventListener('click', ()=>{
+    const nome = document.getElementById('mNome').value.trim();
+    if(!nome){ alert('Informe o nome do projeto.'); return; }
+    const id = novoProjeto({
+      nome,
+      descricao: document.getElementById('mDescricao').value,
+      objetivo: document.getElementById('mObjetivo').value,
+      responsavel: document.getElementById('mResponsavel').value,
+      situacao: document.getElementById('mSituacao').value,
+      dataInicio: document.getElementById('mDataInicio').value,
+      prazoFinal: document.getElementById('mPrazoFinal').value,
+      observacoes: document.getElementById('mObservacoes').value
+    }, parentId);
+    fecharModal();
+    irParaProjeto(id,'itens');
+  });
+}
+
+function abrirModalNovoItem(projetoId){
+  abrirModalGenerico(`
+    <h3>Novo item</h3>
+    <div class="campo"><label>Nome do item</label><input type="text" id="iNome" placeholder="Ex: Solicitar orçamento"></div>
+    <div class="campo"><label>Tipo</label>
+      <select id="iTipo">
+        <option value="etapa">Etapa (atividade simples)</option>
+        <option value="projeto">Projeto filho (tem gerenciamento próprio)</option>
+      </select>
+    </div>
+    <div class="fieldnote">Você pode começar como Etapa e transformar em Projeto filho depois, a qualquer momento.</div>
+    <div class="acoes">
+      <button class="btn secundario" id="iCancelar">Cancelar</button>
+      <button class="btn" id="iCriar">Adicionar item</button>
+    </div>
+  `);
+  document.getElementById('iCancelar').addEventListener('click', fecharModal);
+  document.getElementById('iCriar').addEventListener('click', ()=>{
+    const nome = document.getElementById('iNome').value.trim();
+    if(!nome){ alert('Informe o nome do item.'); return; }
+    const tipo = document.getElementById('iTipo').value;
+    const p = db.projects[projetoId];
+    if(tipo==='etapa'){
+      p.items.push({ id: uid(), tipo:'etapa', nome, status:'nao_iniciado' });
+    } else {
+      const childId = novoProjeto({ nome }, projetoId);
+      p.items.push({ id: uid(), tipo:'projeto', nome, childId });
+    }
+    salvarDB(); fecharModal(); render();
+  });
+}
+
+function abrirModalMudarPai(childId, itemId){
+  const candidatos = todosProjetosArray().filter(p=>p.id!==childId);
+  abrirModalGenerico(`
+    <h3>Mudar projeto-pai</h3>
+    <div class="fieldnote" style="margin-bottom:10px;">Escolha o novo projeto-pai de "${escapeHtml(nomeProjeto(childId))}". O histórico e o andamento do projeto são preservados.</div>
+    <div class="campo"><label>Novo projeto-pai</label>
+      <select id="novoPaiSel">
+        <option value="">— Tornar independente (sem pai) —</option>
+        ${candidatos.map(c=>`<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="acoes">
+      <button class="btn secundario" id="mpCancelar">Cancelar</button>
+      <button class="btn" id="mpConfirmar">Confirmar</button>
+    </div>
+  `);
+  document.getElementById('mpCancelar').addEventListener('click', fecharModal);
+  document.getElementById('mpConfirmar').addEventListener('click', ()=>{
+    const novoPaiId = document.getElementById('novoPaiSel').value || null;
+    const antigoPaiId = db.projects[uiState.projetoAtualId].id;
+    // remove item da lista do pai atual
+    const paiAtual = db.projects[antigoPaiId];
+    paiAtual.items = paiAtual.items.filter(i=>i.id!==itemId);
+    // atualiza parentId do filho
+    db.projects[childId].parentId = novoPaiId;
+    // adiciona item no novo pai (se houver)
+    if(novoPaiId){
+      db.projects[novoPaiId].items.push({ id: uid(), tipo:'projeto', nome: nomeProjeto(childId), childId });
+    }
+    salvarDB(); fecharModal(); render();
+  });
+}
+
+/* ======================= BACKUP ======================= */
+function exportarBackup(){
+  const blob = new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dt = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = `backup-projetos-${dt}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importarBackup(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const novo = JSON.parse(reader.result);
+      if(!novo.projects) throw new Error('formato inválido');
+      if(confirm('Substituir todos os dados atuais pelos dados deste backup? (Cancelar para mesclar sem apagar o que já existe)')){
+        db = novo; salvarDB(); alert('Backup restaurado (substituição completa).'); uiState.tela='ativos'; render();
+      } else {
+        Object.assign(db.projects, novo.projects);
+        salvarDB(); alert('Backup mesclado com os dados existentes.'); uiState.tela='ativos'; render();
+      }
+    }catch(err){
+      alert('Não foi possível ler este arquivo de backup.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ======================= UTIL ======================= */
+function escapeHtml(str){
+  if(str==null) return '';
+  return String(str).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ======================= INICIALIZAÇÃO ======================= */
+render();
+
+/* Service worker próprio, escopo restrito a este arquivo */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    const swCode = `
+      const CACHE='gp5w2h-cache-v1';
+      self.addEventListener('install', e=>self.skipWaiting());
+      self.addEventListener('activate', e=>self.clients.claim());
+      self.addEventListener('fetch', e=>{
+        e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));
+      });
+    `;
+    try{
+      const swBlob = new Blob([swCode], {type:'application/javascript'});
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl, {scope: location.pathname}).catch(()=>{});
+    }catch(e){}
+  });
+}
+</script>
+</body>
+</html>
