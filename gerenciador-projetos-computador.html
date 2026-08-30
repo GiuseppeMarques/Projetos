@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerenciador de Projetos — Computador</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232b6cb0'/%3E%3Cstop offset='1' stop-color='%231e4e8c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='26' fill='url(%23g)'/%3E%3Cline x1='60' y1='46' x2='34' y2='76' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' opacity='0.85'/%3E%3Cline x1='60' y1='46' x2='86' y2='76' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' opacity='0.85'/%3E%3Cline x1='34' y1='76' x2='86' y2='76' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' opacity='0.5'/%3E%3Ccircle cx='60' cy='34' r='16' fill='%23ffffff'/%3E%3Ccircle cx='34' cy='86' r='13' fill='%23ffffff' opacity='0.95'/%3E%3Ccircle cx='86' cy='86' r='13' fill='%23ffffff' opacity='0.95'/%3E%3Cpath d='M53 34 l5 5 l10 -10' stroke='%230d9488' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --primary:#2b6cb0; --primary-dark:#1e4e8c; --accent:#0d9488;
+    --bg:#f4f6f8; --card:#ffffff; --border:#e2e8f0; --text:#1a202c; --muted:#718096;
+    --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --paused:#6b7280;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%; margin:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text); display:flex; overflow:hidden;
+  }
+  button{font-family:inherit; border:none; border-radius:10px; padding:9px 16px; font-size:13.5px; font-weight:600; cursor:pointer;}
+  .btn-primary{background:var(--primary); color:#fff;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-accent{background:var(--accent); color:#fff;}
+  .btn-accent:hover{opacity:.9;}
+  .btn-secondary{background:#e2e8f0; color:var(--text);}
+  .btn-secondary:hover{background:#d5dde6;}
+  .btn-danger{background:#fee2e2; color:var(--danger);}
+  .btn-danger:hover{background:#fecaca;}
+  .btn-ghost{background:transparent; color:var(--primary); padding:6px 4px;}
+  .btn-ghost:hover{text-decoration:underline;}
+  .btn-block{width:100%;}
+  .btn-sm{padding:7px 10px; font-size:12.5px; border-radius:8px;}
+  .hidden{display:none !important;}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:300px; flex-shrink:0; height:100vh; background:#fff; border-right:1px solid var(--border);
+    display:flex; flex-direction:column;
+  }
+  .sidebar-header{display:flex; align-items:center; gap:10px; padding:18px 16px 14px; border-bottom:1px solid var(--border);}
+  .sidebar-header svg{width:34px; height:34px; flex-shrink:0;}
+  .app-name{font-size:14.5px; font-weight:800; line-height:1.2;}
+  .app-sub{font-size:11px; color:var(--muted);}
+  .sidebar-new{padding:12px 16px;}
+  .sidebar-tree{flex:1; overflow-y:auto; padding:4px 0 12px;}
+  .tree-empty{color:var(--muted); font-size:12.5px; padding:16px;}
+  .tree-row{
+    display:flex; align-items:center; gap:6px; padding:7px 10px; cursor:pointer;
+    font-size:13px; border-radius:8px; margin:1px 8px; white-space:nowrap;
+  }
+  .tree-row:hover{background:#f1f5f9;}
+  .tree-row.selected{background:#e6f0fa; color:var(--primary); font-weight:700;}
+  .tree-toggle{width:13px; text-align:center; color:var(--muted); font-size:10px; flex-shrink:0;}
+  .tree-dot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+  .dot-nao_iniciado{background:var(--muted);}
+  .dot-em_andamento{background:var(--primary);}
+  .dot-concluido{background:var(--ok);}
+  .dot-atrasado{background:var(--danger);}
+  .dot-pausado{background:var(--paused);}
+  .tree-label{flex:1; overflow:hidden; text-overflow:ellipsis;}
+  .tree-pct{font-size:10.5px; color:var(--muted); flex-shrink:0;}
+  .tree-row:hover .tree-pct{display:none;}
+  .tree-actions{display:none; gap:1px; flex-shrink:0; margin-left:2px;}
+  .tree-row:hover .tree-actions{display:flex;}
+  .icon-btn-sm{background:transparent; border:none; color:var(--muted); font-size:11px; padding:2px 3px; cursor:pointer; border-radius:4px;}
+  .icon-btn-sm:hover{background:#dce4ee; color:var(--primary);}
+  .icon-btn-sm:disabled{opacity:.25; pointer-events:none;}
+  .sidebar-footer{padding:12px 16px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;}
+
+  /* ---------- MAIN ---------- */
+  .main-content{flex:1; height:100vh; overflow-y:auto; padding:32px 40px 60px;}
+  .main-content > div{max-width:1100px; margin:0 auto;}
+
+  h1{font-size:24px; margin:0 0 8px;}
+  .section-title-d{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); margin:26px 0 12px;}
+
+  .dash-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;}
+  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:18px 0 30px;}
+  .stat-card{background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px; text-align:center;}
+  .stat-num{font-size:26px; font-weight:800; color:var(--primary);}
+  .stat-label{font-size:12px; color:var(--muted); margin-top:4px;}
+
+  .project-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px;}
+  .empty-d{color:var(--muted); font-size:14px; padding:30px; text-align:center; grid-column:1/-1;}
+
+  .proj-card-d{
+    background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px;
+    cursor:pointer; transition:box-shadow .15s, transform .1s;
+  }
+  .proj-card-d:hover{box-shadow:0 4px 14px rgba(0,0,0,.08); transform:translateY(-1px);}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .proj-title{font-size:15.5px; font-weight:700; margin:0 0 4px;}
+  .proj-meta{font-size:12px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+  .badge{display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; color:#fff;}
+  .badge-nao_iniciado{background:var(--muted);}
+  .badge-em_andamento{background:var(--primary);}
+  .badge-concluido{background:var(--ok);}
+  .badge-atrasado{background:var(--danger);}
+  .badge-pausado{background:var(--paused);}
+  .progress-wrap{background:#edf2f7; border-radius:8px; height:8px; overflow:hidden; margin-top:6px;}
+  .progress-bar{height:100%; background:var(--accent); transition:width .3s;}
+  .field-hint{font-size:11.5px; color:var(--muted); margin-top:4px;}
+  .link-count{font-size:11.5px; color:var(--accent); font-weight:700;}
+  .order-btns{display:flex; gap:2px; flex-shrink:0;}
+  .icon-btn{background:transparent; border:none; color:var(--muted); font-size:15px; padding:2px 6px; cursor:pointer; border-radius:6px;}
+  .icon-btn:hover{background:#edf2f7;}
+  .icon-btn:disabled{opacity:.25; pointer-events:none;}
+
+  .detail-breadcrumb{font-size:13px; color:var(--muted); margin-bottom:12px;}
+  .crumb{cursor:pointer; color:var(--primary);}
+  .crumb:hover{text-decoration:underline;}
+  .crumb-sep{color:var(--muted); margin:0 4px;}
+  .detail-header{display:flex; justify-content:space-between; align-items:flex-start; gap:20px; margin-bottom:10px;}
+  .detail-actions{display:flex; gap:8px; flex-wrap:wrap; flex-shrink:0;}
+
+  .detail-columns{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  .w2h-box, .smart-box{background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:8px;}
+  .w2h-box b, .smart-box b{font-size:12px; color:var(--primary);}
+  .w2h-box p, .smart-box p{margin:4px 0 0; font-size:13.5px; white-space:pre-wrap;}
+
+  .subproj-row{display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; background:#fff;}
+  .subproj-row:hover{border-color:#c7d2e0;}
+  .subproj-title{flex:1; font-weight:600; font-size:14px;}
+  .subproj-progress-wrap{width:130px;}
+
+  .update-item{border-left:3px solid var(--accent); padding:8px 12px; margin-bottom:8px; background:#f8fafc; border-radius:0 8px 8px 0;}
+  .update-item .u-date{font-size:11px; color:var(--muted); font-weight:600;}
+  .update-item .u-origin{font-size:11px; color:var(--primary); font-weight:700;}
+  .update-item p{margin:4px 0 0; font-size:13.5px;}
+
+  /* ---------- FORM / MODAL (dialog centralizado) ---------- */
+  label{display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin:10px 0 4px;}
+  input[type=text], input[type=number], textarea, select{
+    width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:10px;
+    font-size:14px; font-family:inherit; background:#fff; color:var(--text);
+  }
+  textarea{min-height:60px; resize:vertical;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .tabs{display:flex; gap:6px; margin-bottom:14px; border-bottom:1px solid var(--border);}
+  .tab{padding:9px 12px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:3px solid transparent;}
+  .tab.active{color:var(--primary); border-color:var(--primary);}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.45); display:none;
+    align-items:center; justify-content:center; z-index:100;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:#fff; width:100%; max-width:620px; border-radius:16px;
+    padding:22px; max-height:86vh; overflow-y:auto;
+  }
+  .modal h2{margin-top:0; font-size:18px;}
+  .modal-actions{display:flex; gap:8px; margin-top:18px; justify-content:flex-end; flex-wrap:wrap;}
+  .modal-actions .btn-block{flex:1;}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:#1a202c; color:#fff; padding:10px 18px; border-radius:999px;
+    font-size:13.5px; z-index:200; opacity:0; transition:opacity .25s; pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+
+  .report-only{display:none;}
+  #reportPreview h1{font-size:19px; margin:0 0 2px;}
+  #reportPreview h3{font-size:13.5px; border-bottom:1px solid #e2e8f0; padding-bottom:4px; margin:14px 0 8px;}
+  #reportPreview .r-field{font-size:13.5px; margin-bottom:6px;}
+  #reportPreview .r-field b{color:var(--primary);}
+  #reportPreview ul{padding-left:16px; margin:4px 0;}
+  #reportPreview li{margin-bottom:6px; font-size:13.5px;}
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{position:absolute; left:0; top:0; width:100%; display:block !important; padding:20px;}
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="gSide" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2b6cb0"/><stop offset="1" stop-color="#1e4e8c"/>
+      </linearGradient></defs>
+      <rect width="120" height="120" rx="26" fill="url(#gSide)"/>
+      <line x1="60" y1="46" x2="34" y2="76" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+      <line x1="60" y1="46" x2="86" y2="76" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+      <line x1="34" y1="76" x2="86" y2="76" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+      <circle cx="60" cy="34" r="16" fill="#ffffff"/>
+      <circle cx="34" cy="86" r="13" fill="#ffffff" opacity="0.95"/>
+      <circle cx="86" cy="86" r="13" fill="#ffffff" opacity="0.95"/>
+      <path d="M53 34 l5 5 l10 -10" stroke="#0d9488" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <div class="app-name">Gerenciador de Projetos</div>
+      <div class="app-sub">Painel do computador</div>
+    </div>
+  </div>
+  <div class="sidebar-new">
+    <button class="btn-primary btn-block" id="btnNovoSidebar">+ Novo projeto</button>
+  </div>
+  <div class="sidebar-tree" id="sidebarTree"></div>
+  <div class="sidebar-footer">
+    <button class="btn-secondary btn-block btn-sm" id="btnExport">⬇️ Exportar backup (JSON)</button>
+    <button class="btn-secondary btn-block btn-sm" id="btnImport">⬆️ Importar backup</button>
+    <input type="file" id="fileImport" accept="application/json" class="hidden">
+  </div>
+</aside>
+
+<main class="main-content" id="mainContent"></main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea" class="report-only"></div>
+
+<script>
+/* ==================== ESTADO / STORAGE ==================== */
+const STORAGE_KEY = 'gp_projetos_v1';
+let projetos = [];
+let selectedId = null;       // projeto selecionado no painel principal
+let currentParentId = null;  // usado ao criar um novo projeto/subprojeto
+let expandedIds = new Set(); // nós expandidos na árvore lateral
+let editingId = null;
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    projetos = raw ? JSON.parse(raw) : [];
+  }catch(e){ projetos = []; }
+  migrateUnifiedToSeparate();
+  ensureOrdem();
+}
+function migrateUnifiedToSeparate(){
+  let changed = false;
+  const splitAssign = (p, unified, keyA, keyB) => {
+    if(!unified) return;
+    const parts = unified.split(' / ');
+    if(!p[keyA]) p[keyA] = parts[0] || '';
+    if(!p[keyB]) p[keyB] = parts[1] || parts[0] || '';
+  };
+  projetos.forEach(p=>{
+    if(p._revertido) return;
+    const temUnificado = p.objetivo!==undefined || p.justificativa!==undefined || p.indicador!==undefined ||
+      p.prazo!==undefined || p.local!==undefined || p.responsavel!==undefined || p.metodo!==undefined || p.custo!==undefined;
+    if(temUnificado){
+      splitAssign(p, p.objetivo, 'oQue', 'especifico');
+      splitAssign(p, p.justificativa, 'porQue', 'relevante');
+      if(!p.mensuravel) p.mensuravel = p.indicador || '';
+      splitAssign(p, p.prazo, 'quando', 'temporal');
+      if(!p.onde) p.onde = p.local || '';
+      if(!p.quem) p.quem = p.responsavel || '';
+      splitAssign(p, p.metodo, 'como', 'atingivel');
+      if(!p.quantoCusta) p.quantoCusta = p.custo || '';
+      changed = true;
+    }
+    p._revertido = true;
+  });
+  if(changed) saveData();
+}
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projetos));
+}
+function uid(){ return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7); }
+function nowISO(){ return new Date().toISOString(); }
+function fmtDate(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString('pt-BR');
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ==================== HELPERS DE HIERARQUIA ==================== */
+function getChildren(parentId){
+  return projetos.filter(p => p.parentId === parentId)
+    .sort((a,b)=> (a.ordem ?? 0) - (b.ordem ?? 0) || new Date(a.dataCriacao||0) - new Date(b.dataCriacao||0));
+}
+function moveProject(id, direction){
+  const p = getProject(id);
+  const siblings = getChildren(p.parentId);
+  const idx = siblings.findIndex(s => s.id === id);
+  const newIdx = idx + direction;
+  if(newIdx < 0 || newIdx >= siblings.length) return;
+  const temp = siblings[idx];
+  siblings[idx] = siblings[newIdx];
+  siblings[newIdx] = temp;
+  siblings.forEach((s,i)=>{ s.ordem = i; });
+  saveData();
+  render();
+}
+function ensureOrdem(){
+  let changed = false;
+  const parentIds = new Set(projetos.map(p => p.parentId));
+  parentIds.forEach(parentId=>{
+    const siblings = projetos.filter(p => p.parentId === parentId);
+    if(siblings.some(s => s.ordem === undefined)){
+      siblings.sort((a,b)=> new Date(a.dataCriacao||0) - new Date(b.dataCriacao||0));
+      siblings.forEach((s,i)=>{ s.ordem = i; });
+      changed = true;
+    }
+  });
+  if(changed) saveData();
+}
+function getProject(id){ return projetos.find(p => p.id === id); }
+function getPath(id){
+  const path = [];
+  let cur = getProject(id);
+  while(cur){
+    path.unshift(cur);
+    cur = cur.parentId ? getProject(cur.parentId) : null;
+  }
+  return path;
+}
+function getAllDescendants(id){
+  let out = [];
+  getChildren(id).forEach(c=>{ out.push(c); out = out.concat(getAllDescendants(c.id)); });
+  return out;
+}
+function calcProgress(id){
+  const children = getChildren(id);
+  if(children.length === 0){
+    const p = getProject(id);
+    return p ? (p.progresso || 0) : 0;
+  }
+  const total = children.reduce((sum,c)=> sum + calcProgress(c.id), 0);
+  return Math.round(total / children.length);
+}
+function calcStatus(id){
+  const children = getChildren(id);
+  if(children.length === 0){
+    const p = getProject(id);
+    return p ? p.status : 'nao_iniciado';
+  }
+  const statuses = children.map(c => calcStatus(c.id));
+  if(statuses.every(s => s === 'concluido')) return 'concluido';
+  if(statuses.some(s => s === 'atrasado')) return 'atrasado';
+  if(statuses.some(s => s === 'em_andamento')) return 'em_andamento';
+  if(statuses.every(s => s === 'pausado')) return 'pausado';
+  return 'nao_iniciado';
+}
+function getFeedAtualizacoes(id){
+  const self = getProject(id);
+  let feed = (self.atualizacoes||[]).map(u => ({...u, origemId:self.id, origemTitulo:self.titulo}));
+  getAllDescendants(id).forEach(d=>{
+    (d.atualizacoes||[]).map(u => feed.push({...u, origemId:d.id, origemTitulo:d.titulo}));
+  });
+  feed.sort((a,b)=> new Date(b.data) - new Date(a.data));
+  return feed;
+}
+
+const STATUS_LABELS = {
+  nao_iniciado:'Não iniciado', em_andamento:'Em andamento',
+  concluido:'Concluído', atrasado:'Atrasado', pausado:'Pausado'
+};
+
+/* ==================== SELEÇÃO / NAVEGAÇÃO ==================== */
+function selectProject(id){
+  selectedId = id || null;
+  if(selectedId){
+    getPath(selectedId).forEach(pr => expandedIds.add(pr.id));
+  }
+  render();
+}
+
+/* ==================== RENDER PRINCIPAL ==================== */
+function render(){
+  renderSidebarTree();
+  renderMain();
+}
+
+function renderSidebarTree(){
+  const container = document.getElementById('sidebarTree');
+  container.innerHTML = '';
+  const roots = getChildren(null);
+  if(roots.length === 0){
+    container.innerHTML = '<div class="tree-empty">Nenhum projeto ainda.</div>';
+    return;
+  }
+  roots.forEach((p,idx) => container.appendChild(renderTreeNode(p, 0, idx, roots.length)));
+}
+// Expande todos os nós que têm subprojetos, para que as etapas apareçam na árvore por padrão.
+function expandAll(){
+  projetos.forEach(p=>{
+    if(getChildren(p.id).length > 0) expandedIds.add(p.id);
+  });
+}
+
+function renderTreeNode(p, depth, idx, total){
+  const wrap = document.createElement('div');
+  const row = document.createElement('div');
+  row.className = 'tree-row' + (p.id === selectedId ? ' selected' : '');
+  row.style.paddingLeft = (10 + depth*16) + 'px';
+  const status = calcStatus(p.id);
+  const prog = calcProgress(p.id);
+  const children = getChildren(p.id);
+  const hasChildren = children.length > 0;
+  row.innerHTML = `
+    <span class="tree-toggle" data-toggle>${hasChildren ? (expandedIds.has(p.id) ? '▾' : '▸') : ''}</span>
+    <span class="tree-dot dot-${status}"></span>
+    <span class="tree-label" title="${escapeAttr(p.titulo)}">${escapeHtml(p.titulo)}</span>
+    <span class="tree-pct">${prog}%</span>
+    <span class="tree-actions">
+      <button class="icon-btn-sm" data-up title="Mover para cima" ${idx===0?'disabled':''}>↑</button>
+      <button class="icon-btn-sm" data-down title="Mover para baixo" ${idx===total-1?'disabled':''}>↓</button>
+      <button class="icon-btn-sm" data-move title="Mudar de projeto-pai">🔀</button>
+    </span>
+  `;
+  row.onclick = (e)=>{
+    if(e.target.matches('[data-toggle]') && hasChildren){
+      if(expandedIds.has(p.id)) expandedIds.delete(p.id); else expandedIds.add(p.id);
+      renderSidebarTree();
+      return;
+    }
+    selectProject(p.id);
+  };
+  row.querySelector('[data-up]').onclick = (e)=>{ e.stopPropagation(); moveProject(p.id, -1); };
+  row.querySelector('[data-down]').onclick = (e)=>{ e.stopPropagation(); moveProject(p.id, 1); };
+  row.querySelector('[data-move]').onclick = (e)=>{ e.stopPropagation(); openMoveParentModal(p.id); };
+  wrap.appendChild(row);
+  if(hasChildren && expandedIds.has(p.id)){
+    children.forEach((c,i) => wrap.appendChild(renderTreeNode(c, depth+1, i, children.length)));
+  }
+  return wrap;
+}
+
+/* ==================== MODAL: MUDAR PROJETO-PAI (mover na árvore) ==================== */
+function openMoveParentModal(id){
+  const p = getProject(id);
+  const excludeIds = new Set([id, ...getAllDescendants(id).map(d=>d.id)]);
+  const buildOptions = (parentId, depth) => {
+    return getChildren(parentId).filter(c => !excludeIds.has(c.id)).map(c=>{
+      const indent = '— '.repeat(depth);
+      return `<option value="${c.id}" ${c.id===(p.parentId||'')?'selected':''}>${indent}${escapeHtml(c.titulo)}</option>` + buildOptions(c.id, depth+1);
+    }).join('');
+  };
+  const optsHtml = `<option value="" ${!p.parentId?'selected':''}>🏠 Projeto principal (sem vínculo)</option>` + buildOptions(null, 1);
+
+  showModal(`
+    <h2>Mover projeto</h2>
+    <div class="field-hint" style="margin-bottom:10px;">${escapeHtml(p.titulo)}</div>
+    <label>Novo projeto-pai</label>
+    <select id="f_novoParent">${optsHtml}</select>
+    <div class="field-hint" style="margin-top:6px;">O projeto entra como último item dentro do novo pai — use as setas na árvore para reposicionar depois.</div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelMove">Cancelar</button>
+      <button class="btn-primary" id="btnConfirmMove">Mover</button>
+    </div>
+  `);
+  document.getElementById('btnCancelMove').onclick = closeModal;
+  document.getElementById('btnConfirmMove').onclick = ()=>{
+    const newParentId = document.getElementById('f_novoParent').value || null;
+    if(newParentId === (p.parentId || null)){ closeModal(); return; }
+    p.parentId = newParentId;
+    const siblings = getChildren(newParentId).filter(s => s.id !== p.id);
+    p.ordem = siblings.length;
+    p.dataAtualizacao = nowISO();
+    saveData();
+    closeModal();
+    selectedId = p.id;
+    if(newParentId) expandedIds.add(newParentId);
+    getPath(p.id).forEach(pr => expandedIds.add(pr.id));
+    render();
+    toast('Projeto movido');
+  };
+}
+
+function renderMain(){
+  const main = document.getElementById('mainContent');
+  main.innerHTML = '';
+  main.appendChild(selectedId ? renderProjectDetail(selectedId) : renderDashboard());
+}
+
+/* ==================== DASHBOARD (nenhum projeto selecionado) ==================== */
+function renderDashboard(){
+  const wrap = document.createElement('div');
+  const roots = getChildren(null);
+  const total = projetos.length;
+  const emAndamento = projetos.filter(p=>p.status==='em_andamento').length;
+  const concluidos = projetos.filter(p=>p.status==='concluido').length;
+  const atrasados = projetos.filter(p=>p.status==='atrasado').length;
+  const mediaProgresso = roots.length ? Math.round(roots.reduce((s,p)=>s+calcProgress(p.id),0)/roots.length) : 0;
+
+  wrap.innerHTML = `
+    <div class="dash-header">
+      <h1>Visão geral</h1>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">${roots.length}</div><div class="stat-label">Projetos principais</div></div>
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total (com subprojetos)</div></div>
+      <div class="stat-card"><div class="stat-num">${emAndamento}</div><div class="stat-label">Em andamento</div></div>
+      <div class="stat-card"><div class="stat-num">${concluidos}</div><div class="stat-label">Concluídos</div></div>
+      <div class="stat-card"><div class="stat-num">${atrasados}</div><div class="stat-label">Atrasados</div></div>
+      <div class="stat-card"><div class="stat-num">${mediaProgresso}%</div><div class="stat-label">Progresso médio</div></div>
+    </div>
+    <h2 class="section-title-d">Projetos</h2>
+    <div class="project-grid" id="projectGrid"></div>
+  `;
+  const grid = wrap.querySelector('#projectGrid');
+  if(roots.length === 0){
+    grid.innerHTML = `<div class="empty-d">Nenhum projeto ainda. Clique em "+ Novo projeto" na barra lateral para começar.</div>`;
+  }else{
+    roots.forEach((p,idx) => grid.appendChild(renderDashboardCard(p, idx, roots.length)));
+  }
+  return wrap;
+}
+
+function renderDashboardCard(p, idx, total){
+  const div = document.createElement('div');
+  div.className = 'proj-card-d';
+  const prog = calcProgress(p.id);
+  const status = calcStatus(p.id);
+  const numChildren = getChildren(p.id).length;
+  div.innerHTML = `
+    <div class="card-top">
+      <div class="proj-title">${escapeHtml(p.titulo)}</div>
+      <div class="order-btns">
+        <button class="icon-btn" data-up title="Mover para cima" ${idx===0?'disabled':''}>↑</button>
+        <button class="icon-btn" data-down title="Mover para baixo" ${idx===total-1?'disabled':''}>↓</button>
+        <button class="icon-btn" data-rep title="Gerar relatório">📄</button>
+      </div>
+    </div>
+    <div class="proj-meta">
+      <span class="badge badge-${status}">${STATUS_LABELS[status]}</span>
+      ${p.quando ? `<span>📅 ${escapeHtml(p.quando)}</span>` : ''}
+      ${numChildren ? `<span class="link-count">🔗 ${numChildren} subprojeto${numChildren>1?'s':''}</span>` : ''}
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" style="width:${prog}%"></div></div>
+    <div class="field-hint">${prog}% concluído</div>
+  `;
+  div.onclick = ()=> selectProject(p.id);
+  div.querySelector('[data-up]').onclick = (e)=>{ e.stopPropagation(); moveProject(p.id, -1); };
+  div.querySelector('[data-down]').onclick = (e)=>{ e.stopPropagation(); moveProject(p.id, 1); };
+  div.querySelector('[data-rep]').onclick = (e)=>{ e.stopPropagation(); openReportModal(p.id); };
+  return div;
+}
+
+/* ==================== DETALHE DO PROJETO SELECIONADO ==================== */
+function renderProjectDetail(id){
+  const p = getProject(id);
+  const wrap = document.createElement('div');
+  const prog = calcProgress(id);
+  const status = calcStatus(id);
+  const hasChildren = getChildren(id).length > 0;
+  const path = getPath(id);
+  const bcMiddle = path.map(pr => `<span class="crumb" data-id="${pr.id}">${escapeHtml(pr.titulo)}</span>`).join(' <span class="crumb-sep">›</span> ');
+
+  wrap.innerHTML = `
+    <div class="detail-breadcrumb"><span class="crumb" data-id="">🏠 Início</span> <span class="crumb-sep">›</span> ${bcMiddle}</div>
+    <div class="detail-header">
+      <div>
+        <h1>${escapeHtml(p.titulo)}</h1>
+        <div class="proj-meta">
+          <span class="badge badge-${status}">${STATUS_LABELS[status]}</span>
+          ${p.quem ? `<span>👤 ${escapeHtml(p.quem)}</span>` : ''}
+          ${p.quando ? `<span>📅 ${escapeHtml(p.quando)}</span>` : ''}
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn-accent btn-sm" id="btnAddUpdateD">📝 Atualização</button>
+        <button class="btn-secondary btn-sm" id="btnEditarD">✏️ Editar</button>
+        <button class="btn-secondary btn-sm" id="btnRelatorioD">📄 Relatório</button>
+        <button class="btn-primary btn-sm" id="btnNovoSubD">+ Subprojeto</button>
+      </div>
+    </div>
+    <div class="progress-wrap" style="height:11px;"><div class="progress-bar" style="width:${prog}%"></div></div>
+    <div class="field-hint" style="margin:6px 0 4px;">${prog}% concluído ${hasChildren ? '(calculado a partir dos subprojetos)' : ''}</div>
+
+    <div class="detail-columns" style="margin-top:22px;">
+      <div>
+        <h3 class="section-title-d" style="margin-top:0;">5W2H</h3>
+        ${renderFieldBoxes([['O quê',p.oQue],['Por quê',p.porQue],['Onde',p.onde],['Quando',p.quando],['Quem',p.quem],['Como',p.como],['Quanto custa',p.quantoCusta]])}
+      </div>
+      <div>
+        <h3 class="section-title-d" style="margin-top:0;">SMART</h3>
+        ${renderFieldBoxes([['Específico',p.especifico],['Mensurável',p.mensuravel],['Atingível',p.atingivel],['Relevante',p.relevante],['Temporal',p.temporal]])}
+      </div>
+    </div>
+
+    ${hasChildren ? `<h3 class="section-title-d">Subprojetos</h3><div id="subprojTable"></div>` : ''}
+
+    <h3 class="section-title-d">Atualizações recentes</h3>
+    <div id="feedContainer"></div>
+  `;
+
+  if(hasChildren){
+    const table = wrap.querySelector('#subprojTable');
+    const children = getChildren(id);
+    children.forEach((c, idx) => table.appendChild(renderSubprojRow(c, idx, children.length)));
+  }
+
+  const feedContainer = wrap.querySelector('#feedContainer');
+  const feed = getFeedAtualizacoes(id);
+  if(feed.length === 0){
+    feedContainer.innerHTML = `<div class="field-hint">Nenhuma atualização registrada ainda.</div>`;
+  }else{
+    feed.slice(0,10).forEach(u=>{
+      const item = document.createElement('div');
+      item.className = 'update-item';
+      item.innerHTML = `<div class="u-date">${fmtDate(u.data)} ${u.origemId!==id ? `· <span class="u-origin">${escapeHtml(u.origemTitulo)}</span>` : ''}</div><p>${escapeHtml(u.texto)}</p>`;
+      feedContainer.appendChild(item);
+    });
+  }
+
+  wrap.querySelectorAll('.crumb').forEach(c=>{
+    c.onclick = ()=> selectProject(c.dataset.id || null);
+  });
+  wrap.querySelector('#btnAddUpdateD').onclick = ()=> openUpdateModal(id);
+  wrap.querySelector('#btnEditarD').onclick = ()=> openEditModal(id);
+  wrap.querySelector('#btnRelatorioD').onclick = ()=> openReportModal(id);
+  wrap.querySelector('#btnNovoSubD').onclick = ()=>{ currentParentId = id; openNewModal(); };
+
+  return wrap;
+}
+
+function renderFieldBoxes(rows){
+  return rows.map(([k,v])=>`<div class="w2h-box"><b>${k}</b><p>${v ? escapeHtml(v) : '<span style="color:#a0aec0">não preenchido</span>'}</p></div>`).join('');
+}
+
+function renderSubprojRow(c, idx, total){
+  const row = document.createElement('div');
+  row.className = 'subproj-row';
+  const prog = calcProgress(c.id);
+  const status = calcStatus(c.id);
+  row.innerHTML = `
+    <div class="order-btns">
+      <button class="icon-btn" data-up title="Mover para cima" ${idx===0?'disabled':''}>↑</button>
+      <button class="icon-btn" data-down title="Mover para baixo" ${idx===total-1?'disabled':''}>↓</button>
+    </div>
+    <div class="subproj-title">${escapeHtml(c.titulo)}</div>
+    <span class="badge badge-${status}">${STATUS_LABELS[status]}</span>
+    <div class="subproj-progress-wrap progress-wrap"><div class="progress-bar" style="width:${prog}%"></div></div>
+    <span class="field-hint">${prog}%</span>
+    <button class="btn-ghost" data-open>Abrir →</button>
+  `;
+  row.querySelector('[data-up]').onclick = (e)=>{ e.stopPropagation(); moveProject(c.id, -1); };
+  row.querySelector('[data-down]').onclick = (e)=>{ e.stopPropagation(); moveProject(c.id, 1); };
+  row.querySelector('[data-open]').onclick = ()=> selectProject(c.id);
+  return row;
+}
+
+/* ==================== MODAL: FORM DE CRIAR/EDITAR PROJETO ==================== */
+function openEditModal(id){
+  editingId = id;
+  const p = id ? getProject(id) : null;
+  showModal(buildFormHTML(p));
+  attachFormHandlers(p);
+}
+function openNewModal(){
+  editingId = null;
+  showModal(buildFormHTML(null));
+  attachFormHandlers(null);
+}
+
+function buildFormHTML(p){
+  p = p || {};
+  const isSub = !!currentParentId;
+  return `
+    <h2>${p.id ? 'Editar projeto' : (isSub ? 'Novo subprojeto' : 'Novo projeto')}</h2>
+    ${isSub && !p.id ? `<div class="field-hint">Será vinculado a: <b>${escapeHtml(getProject(currentParentId).titulo)}</b></div>` : ''}
+
+    <div class="tabs">
+      <div class="tab active" data-tab="basico">Básico</div>
+      <div class="tab" data-tab="5w2h">5W2H</div>
+      <div class="tab" data-tab="smart">SMART</div>
+    </div>
+
+    <div class="tab-content active" data-tab-content="basico">
+      <label>Título do projeto *</label>
+      <input type="text" id="f_titulo" value="${escapeAttr(p.titulo||'')}" placeholder="Ex: Reforma do setor administrativo">
+      <div class="row2">
+        <div>
+          <label>Status</label>
+          <select id="f_status">
+            ${Object.entries(STATUS_LABELS).map(([k,v])=>`<option value="${k}" ${p.status===k?'selected':''}>${v}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>Progresso (%)</label>
+          <input type="number" id="f_progresso" min="0" max="100" value="${p.progresso ?? 0}">
+        </div>
+      </div>
+      <div class="field-hint" id="progressoHint"></div>
+    </div>
+
+    <div class="tab-content" data-tab-content="5w2h">
+      <div class="field-hint" style="margin-bottom:8px;">Os 5W2H orientam o planejamento do projeto.</div>
+      <label>O quê (What) — o que será feito</label>
+      <textarea id="f_oque">${escapeHtml(p.oQue||'')}</textarea>
+      <label>Por quê (Why) — motivo / justificativa</label>
+      <textarea id="f_porque">${escapeHtml(p.porQue||'')}</textarea>
+      <label>Onde (Where) — local</label>
+      <input type="text" id="f_onde" value="${escapeAttr(p.onde||'')}">
+      <label>Quando (When) — prazo / data</label>
+      <input type="text" id="f_quando" value="${escapeAttr(p.quando||'')}" placeholder="Ex: até 30/09/2026">
+      <label>Quem (Who) — responsável(is)</label>
+      <input type="text" id="f_quem" value="${escapeAttr(p.quem||'')}">
+      <label>Como (How) — método de execução</label>
+      <textarea id="f_como">${escapeHtml(p.como||'')}</textarea>
+      <label>Quanto custa (How much) — orçamento estimado</label>
+      <input type="text" id="f_quanto" value="${escapeAttr(p.quantoCusta||'')}" placeholder="Ex: R$ 15.000,00">
+    </div>
+
+    <div class="tab-content" data-tab-content="smart">
+      <div class="field-hint" style="margin-bottom:8px;">O princípio SMART qualifica o objetivo do projeto.</div>
+      <label>Específico</label>
+      <textarea id="f_especifico" placeholder="O objetivo está claro e bem definido?">${escapeHtml(p.especifico||'')}</textarea>
+      <label>Mensurável</label>
+      <textarea id="f_mensuravel" placeholder="Como será medido o sucesso?">${escapeHtml(p.mensuravel||'')}</textarea>
+      <label>Atingível</label>
+      <textarea id="f_atingivel" placeholder="É viável com os recursos disponíveis?">${escapeHtml(p.atingivel||'')}</textarea>
+      <label>Relevante</label>
+      <textarea id="f_relevante" placeholder="Por que esse objetivo importa agora?">${escapeHtml(p.relevante||'')}</textarea>
+      <label>Temporal</label>
+      <textarea id="f_temporal" placeholder="Qual o prazo final?">${escapeHtml(p.temporal||'')}</textarea>
+    </div>
+
+    <div class="modal-actions">
+      ${p.id ? `<button class="btn-danger" id="btnDeleteProj">Excluir</button>` : '<span></span>'}
+      <button class="btn-secondary" id="btnCancelForm">Cancelar</button>
+      <button class="btn-primary" id="btnSaveForm">Salvar</button>
+    </div>
+  `;
+}
+
+function attachFormHandlers(p){
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick = ()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.querySelector(`[data-tab-content="${t.dataset.tab}"]`).classList.add('active');
+    };
+  });
+  const updateHint = ()=>{
+    const hasChildren = p && p.id && getChildren(p.id).length>0;
+    document.getElementById('progressoHint').textContent = hasChildren
+      ? 'Este projeto tem subprojetos — o progresso exibido é calculado automaticamente pela média deles.'
+      : '';
+  };
+  updateHint();
+  document.getElementById('btnCancelForm').onclick = closeModal;
+  document.getElementById('btnSaveForm').onclick = ()=> saveForm(p);
+  const delBtn = document.getElementById('btnDeleteProj');
+  if(delBtn) delBtn.onclick = ()=> deleteProject(p.id);
+}
+
+function saveForm(p){
+  const titulo = document.getElementById('f_titulo').value.trim();
+  if(!titulo){ toast('Informe o título do projeto'); return; }
+  const data = {
+    titulo,
+    status: document.getElementById('f_status').value,
+    progresso: Math.max(0, Math.min(100, parseInt(document.getElementById('f_progresso').value)||0)),
+    oQue: document.getElementById('f_oque').value.trim(),
+    porQue: document.getElementById('f_porque').value.trim(),
+    onde: document.getElementById('f_onde').value.trim(),
+    quando: document.getElementById('f_quando').value.trim(),
+    quem: document.getElementById('f_quem').value.trim(),
+    como: document.getElementById('f_como').value.trim(),
+    quantoCusta: document.getElementById('f_quanto').value.trim(),
+    especifico: document.getElementById('f_especifico').value.trim(),
+    mensuravel: document.getElementById('f_mensuravel').value.trim(),
+    atingivel: document.getElementById('f_atingivel').value.trim(),
+    relevante: document.getElementById('f_relevante').value.trim(),
+    temporal: document.getElementById('f_temporal').value.trim(),
+  };
+  if(p && p.id){
+    Object.assign(p, data, {dataAtualizacao: nowISO()});
+  }else{
+    const novo = {
+      id: uid(),
+      parentId: currentParentId,
+      ordem: getChildren(currentParentId).length,
+      dataCriacao: nowISO(),
+      dataAtualizacao: nowISO(),
+      atualizacoes: [],
+      ...data
+    };
+    projetos.push(novo);
+    selectedId = novo.id;
+    getPath(novo.id).forEach(pr => expandedIds.add(pr.id));
+  }
+  saveData();
+  closeModal();
+  render();
+  toast('Projeto salvo');
+}
+
+function deleteProject(id){
+  const descendants = getAllDescendants(id);
+  const msg = descendants.length
+    ? `Este projeto tem ${descendants.length} subprojeto(s) vinculado(s), que também serão excluídos. Confirma?`
+    : 'Excluir este projeto?';
+  if(!confirm(msg)) return;
+  const idsToRemove = new Set([id, ...descendants.map(d=>d.id)]);
+  const parentId = getProject(id).parentId;
+  projetos = projetos.filter(p => !idsToRemove.has(p.id));
+  saveData();
+  closeModal();
+  if(selectedId && idsToRemove.has(selectedId)){
+    selectedId = parentId || null;
+  }
+  render();
+  toast('Projeto excluído');
+}
+
+/* ==================== MODAL: REGISTRAR ATUALIZAÇÃO ==================== */
+function openUpdateModal(id){
+  const p = getProject(id);
+  showModal(`
+    <h2>Registrar atualização</h2>
+    <div class="field-hint" style="margin-bottom:8px;">${escapeHtml(p.titulo)}</div>
+    <label>O que aconteceu / progresso atual</label>
+    <textarea id="u_texto" placeholder="Descreva a atualização..."></textarea>
+    ${getChildren(id).length===0 ? `
+      <label>Atualizar progresso (%)</label>
+      <input type="number" id="u_progresso" min="0" max="100" value="${p.progresso||0}">
+    ` : ''}
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelUpdate">Cancelar</button>
+      <button class="btn-primary" id="btnSaveUpdate">Salvar</button>
+    </div>
+  `);
+  document.getElementById('btnCancelUpdate').onclick = closeModal;
+  document.getElementById('btnSaveUpdate').onclick = ()=>{
+    const texto = document.getElementById('u_texto').value.trim();
+    if(!texto){ toast('Descreva a atualização'); return; }
+    p.atualizacoes = p.atualizacoes || [];
+    p.atualizacoes.push({ data: nowISO(), texto });
+    const progInput = document.getElementById('u_progresso');
+    if(progInput) p.progresso = Math.max(0, Math.min(100, parseInt(progInput.value)||0));
+    p.dataAtualizacao = nowISO();
+    saveData();
+    closeModal();
+    render();
+    toast('Atualização registrada');
+  };
+}
+
+/* ==================== RELATÓRIO ==================== */
+function buildSubtreeHTML(id){
+  const children = getChildren(id);
+  if(!children.length) return '';
+  let html = `<ul>`;
+  children.forEach(c=>{
+    const prog = calcProgress(c.id);
+    const status = calcStatus(c.id);
+    html += `<li>
+      <b>${escapeHtml(c.titulo)}</b> — ${STATUS_LABELS[status]} (${prog}%)
+      ${c.quem ? ` · Responsável: ${escapeHtml(c.quem)}` : ''}
+      ${c.quando ? ` · Prazo: ${escapeHtml(c.quando)}` : ''}
+      ${buildSubtreeHTML(c.id)}
+    </li>`;
+  });
+  html += `</ul>`;
+  return html;
+}
+
+function buildReportHTML(id){
+  const p = getProject(id);
+  const prog = calcProgress(id);
+  const status = calcStatus(id);
+  const rows5w2h = [
+    ['O quê', p.oQue], ['Por quê', p.porQue], ['Onde', p.onde],
+    ['Quando', p.quando], ['Quem', p.quem], ['Como', p.como], ['Quanto custa', p.quantoCusta]
+  ].filter(([,v])=>v);
+  const rowsSmart = [
+    ['Específico', p.especifico], ['Mensurável', p.mensuravel], ['Atingível', p.atingivel],
+    ['Relevante', p.relevante], ['Temporal', p.temporal]
+  ].filter(([,v])=>v);
+  const subtree = buildSubtreeHTML(id);
+  const feed = getFeedAtualizacoes(id).slice(0,15);
+  return `
+    <h1>${escapeHtml(p.titulo)}</h1>
+    <div style="font-size:12px;color:#718096; margin-bottom:12px;">Relatório gerado em ${new Date().toLocaleString('pt-BR')}</div>
+    <div class="r-field"><b>Status:</b> ${STATUS_LABELS[status]} &nbsp;|&nbsp; <b>Progresso:</b> ${prog}%</div>
+    ${rows5w2h.length ? `<h3>5W2H</h3>${rows5w2h.map(([k,v])=>`<div class="r-field"><b>${k}:</b> ${escapeHtml(v)}</div>`).join('')}` : ''}
+    ${rowsSmart.length ? `<h3>SMART</h3>${rowsSmart.map(([k,v])=>`<div class="r-field"><b>${k}:</b> ${escapeHtml(v)}</div>`).join('')}` : ''}
+    ${subtree ? `<h3>Subprojetos (missões e metas vinculadas)</h3>${subtree}` : ''}
+    ${feed.length ? `<h3>Atualizações recentes</h3>${feed.map(u=>`<div class="r-field"><b>${fmtDate(u.data)}</b>${u.origemId!==id ? ' — '+escapeHtml(u.origemTitulo) : ''}<br>${escapeHtml(u.texto)}</div>`).join('')}` : ''}
+  `;
+}
+
+function buildReportText(id){
+  const p = getProject(id);
+  const prog = calcProgress(id);
+  const status = calcStatus(id);
+  let t = `📊 RELATÓRIO DE PROJETO\n${p.titulo}\n`;
+  t += `Gerado em: ${new Date().toLocaleString('pt-BR')}\n\n`;
+  t += `Status: ${STATUS_LABELS[status]}\nProgresso: ${prog}%\n\n`;
+  const w2h = [['O quê',p.oQue],['Por quê',p.porQue],['Onde',p.onde],['Quando',p.quando],['Quem',p.quem],['Como',p.como],['Quanto custa',p.quantoCusta]].filter(([,v])=>v);
+  if(w2h.length){ t += `5W2H\n`; w2h.forEach(([k,v])=>{ t += `- ${k}: ${v}\n`; }); t += `\n`; }
+  const smart = [['Específico',p.especifico],['Mensurável',p.mensuravel],['Atingível',p.atingivel],['Relevante',p.relevante],['Temporal',p.temporal]].filter(([,v])=>v);
+  if(smart.length){ t += `SMART\n`; smart.forEach(([k,v])=>{ t += `- ${k}: ${v}\n`; }); t += `\n`; }
+  if(getChildren(id).length){
+    t += `Subprojetos\n`;
+    (function walk(pid, depth){
+      getChildren(pid).forEach(c=>{
+        const cp = calcProgress(c.id), cs = calcStatus(c.id);
+        t += `${'  '.repeat(depth)}- ${c.titulo} — ${STATUS_LABELS[cs]} (${cp}%)`;
+        if(c.quem) t += ` · Responsável: ${c.quem}`;
+        if(c.quando) t += ` · Prazo: ${c.quando}`;
+        t += `\n`;
+        walk(c.id, depth+1);
+      });
+    })(id, 0);
+    t += `\n`;
+  }
+  const feed = getFeedAtualizacoes(id).slice(0,15);
+  if(feed.length){
+    t += `Atualizações recentes\n`;
+    feed.forEach(u=>{ t += `${fmtDate(u.data)}${u.origemId!==id ? ' ('+u.origemTitulo+')' : ''}: ${u.texto}\n`; });
+  }
+  return t;
+}
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast('Copiado! Cole onde precisar.')).catch(()=>fallbackCopy(text));
+  }else{
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); toast('Copiado! Cole onde precisar.'); }
+  catch(e){ toast('Não foi possível copiar automaticamente.'); }
+  document.body.removeChild(ta);
+}
+
+function openReportModal(id){
+  const html = buildReportHTML(id);
+  showModal(`
+    <h2>📄 Relatório do projeto</h2>
+    <div id="reportPreview" style="border:1px solid var(--border); border-radius:10px; padding:14px; max-height:50vh; overflow-y:auto; background:#fff;">${html}</div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCloseReport">Fechar</button>
+      <button class="btn-accent" id="btnCopyReport">📋 Copiar texto</button>
+      <button class="btn-primary" id="btnPdfReport">🖨️ Baixar PDF</button>
+    </div>
+  `);
+  document.getElementById('btnCloseReport').onclick = closeModal;
+  document.getElementById('btnCopyReport').onclick = ()=> copyText(buildReportText(id));
+  document.getElementById('btnPdfReport').onclick = ()=>{
+    document.getElementById('printArea').innerHTML = buildReportHTML(id);
+    window.print();
+  };
+}
+
+/* ==================== MODAL GENÉRICO ==================== */
+function showModal(html){
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('modalContent').innerHTML = '';
+}
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'modalOverlay') closeModal();
+});
+
+/* ==================== EXPORT / IMPORT JSON ==================== */
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({exportadoEm: nowISO(), projetos}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dataStr = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `backup-projetos-${dataStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Backup exportado');
+}
+function importJSON(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{
+      const data = JSON.parse(ev.target.result);
+      const lista = Array.isArray(data) ? data : data.projetos;
+      if(!Array.isArray(lista)) throw new Error('formato inválido');
+      const modo = confirm('OK = Mesclar com dados atuais\nCancelar = Substituir tudo');
+      if(modo){
+        const existingIds = new Set(projetos.map(p=>p.id));
+        lista.forEach(p=>{ if(!existingIds.has(p.id)) projetos.push(p); });
+      }else{
+        projetos = lista;
+        selectedId = null;
+      }
+      saveData();
+      expandAll();
+      render();
+      toast('Backup importado com sucesso');
+    }catch(err){
+      alert('Arquivo inválido: ' + err.message);
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ==================== UTIL ==================== */
+function escapeHtml(str){
+  if(!str) return '';
+  return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
+
+/* ==================== INIT ==================== */
+document.getElementById('btnNovoSidebar').onclick = ()=>{ currentParentId = null; openNewModal(); };
+document.getElementById('btnExport').onclick = exportJSON;
+document.getElementById('btnImport').onclick = ()=> document.getElementById('fileImport').click();
+document.getElementById('fileImport').onchange = importJSON;
+
+function init(){
+  loadData();
+  expandAll();
+  render();
+}
+init();
+</script>
+</body>
+</html>
