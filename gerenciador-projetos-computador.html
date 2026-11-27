@@ -195,7 +195,7 @@
     </svg>
     <div>
       <div class="app-name">Gerenciador de Projetos</div>
-      <div class="app-sub">Painel do computador</div>
+      <div class="app-sub">Painel do computador · v1.1.0</div>
     </div>
   </div>
   <div class="sidebar-new">
@@ -264,6 +264,49 @@ function migrateUnifiedToSeparate(){
 }
 function saveData(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(projetos));
+  syncAgendaBridge();
+}
+
+/* ==================== PONTE COM A AGENDA (agenda.html) ====================
+   Mesma origem (GitHub Pages do mesmo usuário) → mesmo localStorage no mesmo
+   aparelho/navegador. Toda etapa-folha (sem subprojeto) com Data planejada
+   e/ou Prazo preenchidos é publicada aqui; a Agenda importa cada uma como
+   missão (Caixa de Entrada) e, quando o usuário conclui lá, grava de volta
+   em AGENDA_COMPLETIONS_KEY — a gente lê isso e fecha a etapa sozinho. */
+const AGENDA_BRIDGE_KEY = 'gp_agenda_bridge_v1';
+const AGENDA_COMPLETIONS_KEY = 'gp_agenda_completions_v1';
+function syncAgendaBridge(){
+  const itens = projetos
+    .filter(p => getChildren(p.id).length === 0 && p.status !== 'concluido' && (p.dataPlanejada || p.prazoAgenda))
+    .map(p => ({
+      id: p.id,
+      titulo: p.titulo,
+      path: getPath(p.id).map(pr => pr.titulo).join(' / '),
+      dataPlanejada: p.dataPlanejada || '',
+      prazo: p.prazoAgenda || '',
+    }));
+  try{ localStorage.setItem(AGENDA_BRIDGE_KEY, JSON.stringify(itens)); }catch(e){}
+}
+function applyAgendaCompletions(){
+  let comp;
+  try{ comp = JSON.parse(localStorage.getItem(AGENDA_COMPLETIONS_KEY) || '{}'); }catch(e){ comp = null; }
+  if(!comp || typeof comp !== 'object') return;
+  const ids = Object.keys(comp).filter(id => comp[id]);
+  if(!ids.length) return;
+  let changed = false;
+  ids.forEach(id=>{
+    const p = getProject(id);
+    if(p && p.status !== 'concluido'){
+      p.status = 'concluido';
+      p.progresso = 100;
+      p.atualizacoes = p.atualizacoes || [];
+      p.atualizacoes.push({ data: nowISO(), texto: 'Concluído pela Agenda.' });
+      p.dataAtualizacao = nowISO();
+      changed = true;
+    }
+  });
+  try{ localStorage.removeItem(AGENDA_COMPLETIONS_KEY); }catch(e){}
+  if(changed) saveData();
 }
 function uid(){ return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7); }
 function nowISO(){ return new Date().toISOString(); }
@@ -688,6 +731,19 @@ function buildFormHTML(p){
         </div>
       </div>
       <div class="field-hint" id="progressoHint"></div>
+      <div id="agendaDatesBlock">
+        <div class="row2">
+          <div>
+            <label>Data planejada (Agenda)</label>
+            <input type="date" id="f_dataPlanejada" value="${escapeAttr(p.dataPlanejada||'')}">
+          </div>
+          <div>
+            <label>Prazo (Agenda)</label>
+            <input type="date" id="f_prazoAgenda" value="${escapeAttr(p.prazoAgenda||'')}">
+          </div>
+        </div>
+        <div class="field-hint">Preenchendo uma das duas, esta etapa migra automaticamente para a Agenda (Caixa de Entrada) para ser classificada e acompanhada lá. Só aparece aqui em etapas sem subprojeto (são elas que viram tarefa).</div>
+      </div>
     </div>
 
     <div class="tab-content" data-tab-content="5w2h">
@@ -744,6 +800,8 @@ function attachFormHandlers(p){
     document.getElementById('progressoHint').textContent = hasChildren
       ? 'Este projeto tem subprojetos — o progresso exibido é calculado automaticamente pela média deles.'
       : '';
+    const datesBlock = document.getElementById('agendaDatesBlock');
+    if(datesBlock) datesBlock.style.display = hasChildren ? 'none' : 'block';
   };
   updateHint();
   document.getElementById('btnCancelForm').onclick = closeModal;
@@ -771,6 +829,8 @@ function saveForm(p){
     atingivel: document.getElementById('f_atingivel').value.trim(),
     relevante: document.getElementById('f_relevante').value.trim(),
     temporal: document.getElementById('f_temporal').value.trim(),
+    dataPlanejada: document.getElementById('f_dataPlanejada').value,
+    prazoAgenda: document.getElementById('f_prazoAgenda').value,
   };
   if(p && p.id){
     Object.assign(p, data, {dataAtualizacao: nowISO()});
@@ -1030,6 +1090,8 @@ document.getElementById('fileImport').onchange = importJSON;
 
 function init(){
   loadData();
+  applyAgendaCompletions();
+  syncAgendaBridge();
   expandAll();
   render();
 }
