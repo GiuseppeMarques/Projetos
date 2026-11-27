@@ -195,7 +195,7 @@
     </svg>
     <div>
       <div class="app-name">Gerenciador de Projetos</div>
-      <div class="app-sub">Painel do computador · v1.1.0</div>
+      <div class="app-sub">Painel do computador · v1.2.0</div>
     </div>
   </div>
   <div class="sidebar-new">
@@ -615,6 +615,10 @@ function renderProjectDetail(id){
     </div>
     <div class="progress-wrap" style="height:11px;"><div class="progress-bar" style="width:${prog}%"></div></div>
     <div class="field-hint" style="margin:6px 0 4px;">${prog}% concluído ${hasChildren ? '(calculado a partir dos subprojetos)' : ''}</div>
+    ${hasChildren ? '' : `<div class="field-hint" style="margin:0 0 4px;">${
+      p.status==='concluido' ? '📅 Agenda: etapa concluída.' :
+      (p.dataPlanejada||p.prazoAgenda) ? `📅 Agenda: publicada (planejada ${p.dataPlanejada?escapeHtml(new Date(p.dataPlanejada+'T12:00:00').toLocaleDateString('pt-BR')):'—'}, prazo ${p.prazoAgenda?escapeHtml(new Date(p.prazoAgenda+'T12:00:00').toLocaleDateString('pt-BR')):'—'}). Abra a Agenda neste mesmo navegador para ela trazer a etapa.` :
+      '📅 Agenda: ainda não vai para a Agenda. Em Editar, preencha a Data planejada ou o Prazo.'}</div>`}
 
     <div class="detail-columns" style="margin-top:22px;">
       <div>
