@@ -195,7 +195,7 @@
     </svg>
     <div>
       <div class="app-name">Gerenciador de Projetos</div>
-      <div class="app-sub">Painel do computador · v1.3.0</div>
+      <div class="app-sub">Painel do computador · v1.4.0</div>
     </div>
   </div>
   <div class="sidebar-new">
@@ -203,8 +203,10 @@
   </div>
   <div class="sidebar-tree" id="sidebarTree"></div>
   <div class="sidebar-footer">
-    <button class="btn-primary btn-block btn-sm" id="btnToAgenda" style="margin-bottom:6px">📤 Enviar para a Agenda (celular)</button>
-    <button class="btn-secondary btn-block btn-sm" id="btnFromAgenda">📥 Receber conclusões da Agenda</button>
+    <button class="btn-primary btn-block btn-sm" id="btnDriveAgenda" style="margin-bottom:4px">☁️ Sincronizar com a Agenda (Drive)</button>
+    <div id="driveStatus" style="font-size:11px;line-height:1.4;margin-bottom:10px;color:#64748B"></div>
+    <button class="btn-secondary btn-block btn-sm" id="btnToAgenda" style="margin-bottom:6px">📤 Enviar para a Agenda (arquivo)</button>
+    <button class="btn-secondary btn-block btn-sm" id="btnFromAgenda">📥 Receber conclusões (arquivo)</button>
     <input type="file" id="fileFromAgenda" accept="application/json,.json" class="hidden">
     <button class="btn-secondary btn-block btn-sm" id="btnExport" style="margin-top:10px">⬇️ Exportar backup (JSON)</button>
     <button class="btn-secondary btn-block btn-sm" id="btnImport">⬆️ Importar backup</button>
@@ -268,6 +270,7 @@ function migrateUnifiedToSeparate(){
 function saveData(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(projetos));
   syncAgendaBridge();
+  try{ agendaDriveAuto(); }catch(e){}
 }
 
 /* ==================== PONTE COM A AGENDA (agenda.html) ====================
@@ -290,6 +293,118 @@ function syncAgendaBridge(){
     }));
   try{ localStorage.setItem(AGENDA_BRIDGE_KEY, JSON.stringify(itens)); }catch(e){}
 }
+
+/* ==================== SINCRONIZAÇÃO PELO GOOGLE DRIVE ====================
+   Mesmo método do Vistoria (login Google, escopo drive.file, mesma chave).
+   Dois arquivos fixos na pasta "Projetos e Agenda" (conta 10215ssci):
+   PROJETOS_PARA_AGENDA.json (etapas com data) e AGENDA_PARA_PROJETOS.json (conclusões). */
+var GD_CLIENT_ID='659798983978-pfasthvc84fgeltrke8mm8idfgv8cn1l.apps.googleusercontent.com';
+var GD_PASTA='Projetos e Agenda', GD_PASTA_KEY='gp_gdrive_pasta_v1';
+var GD_IDA='PROJETOS_PARA_AGENDA.json', GD_VOLTA='AGENDA_PARA_PROJETOS.json';
+var gdTok={t:'',ate:0}, gdOcupado=false;
+function gdCarregarGIS(){
+  return new Promise(function(ok,falha){
+    if(window.google&&google.accounts&&google.accounts.oauth2)return ok();
+    var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+    sc.onload=function(){ok();};sc.onerror=function(){falha(new Error('sem internet ou o Google não respondeu'));};
+    document.head.appendChild(sc);
+  });
+}
+function gdToken(){
+  if(gdTok.t&&Date.now()<gdTok.ate)return Promise.resolve(gdTok.t);
+  return gdCarregarGIS().then(function(){
+    return new Promise(function(ok,falha){
+      var cli=google.accounts.oauth2.initTokenClient({
+        client_id:GD_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',login_hint:'10215ssci@gmail.com',
+        callback:function(r){
+          if(r&&r.access_token){gdTok={t:r.access_token,ate:Date.now()+(Number(r.expires_in||3600)-120)*1000};ok(gdTok.t);}
+          else falha(new Error((r&&(r.error_description||r.error))||'login não concluído'));
+        },
+        error_callback:function(e){falha(new Error((e&&(e.message||e.type))||'login cancelado'));}
+      });
+      cli.requestAccessToken({prompt:''});
+    });
+  });
+}
+function gdApi(url,tok,opt){
+  opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+tok},opt.headers||{});
+  return fetch(url,opt).then(function(r){
+    if(!r.ok)return r.text().then(function(t){throw new Error('Drive '+r.status+': '+t.slice(0,120));});
+    return r;
+  });
+}
+function gdPasta(tok){
+  var salvo=localStorage.getItem(GD_PASTA_KEY);
+  var busca=function(){
+    var q=encodeURIComponent("name='"+GD_PASTA+"' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    return gdApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)',tok).then(function(r){return r.json();}).then(function(j){
+      if(j.files&&j.files.length)return j.files[0].id;
+      return gdApi('https://www.googleapis.com/drive/v3/files?fields=id',tok,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:GD_PASTA,mimeType:'application/vnd.google-apps.folder'})}).then(function(r){return r.json();}).then(function(x){return x.id;});
+    }).then(function(id){localStorage.setItem(GD_PASTA_KEY,id);return id;});
+  };
+  if(!salvo)return busca();
+  return gdApi('https://www.googleapis.com/drive/v3/files/'+salvo+'?fields=id,trashed',tok).then(function(r){return r.json();})
+    .then(function(j){if(j.trashed)throw new Error('lixeira');return salvo;})
+    .catch(function(){localStorage.removeItem(GD_PASTA_KEY);return busca();});
+}
+function gdAchar(tok,pasta,nome){
+  var q=encodeURIComponent("'"+pasta+"' in parents and name='"+nome+"' and trashed=false");
+  return gdApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)',tok).then(function(r){return r.json();}).then(function(j){return (j.files&&j.files[0])?j.files[0].id:null;});
+}
+function gdLer(tok,pasta,nome){
+  return gdAchar(tok,pasta,nome).then(function(id){
+    if(!id)return null;
+    return gdApi('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',tok).then(function(r){return r.json();});
+  });
+}
+function gdGravar(tok,pasta,nome,obj){
+  var corpo=JSON.stringify(obj);
+  return gdAchar(tok,pasta,nome).then(function(id){
+    if(id)return gdApi('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',tok,{method:'PATCH',headers:{'Content-Type':'application/json'},body:corpo});
+    return gdApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id',tok,{method:'POST',
+      headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/json'},
+      body:JSON.stringify({name:nome,parents:[pasta]})}).then(function(r){
+        var loc=r.headers.get('Location');if(!loc)throw new Error('o Drive não devolveu o endereço de envio');
+        return gdApi(loc,tok,{method:'PUT',headers:{'Content-Type':'application/json'},body:corpo});
+      });
+  });
+}
+function gdSessao(){
+  if(!navigator.onLine)return Promise.reject(new Error('sem internet'));
+  return gdToken().then(function(tok){return gdPasta(tok).then(function(pasta){return {tok:tok,pasta:pasta};});});
+}
+
+function driveStatus(msg,erro){var e=document.getElementById('driveStatus');if(e){e.textContent=msg;e.style.color=erro?'#B45309':'#15803D';}}
+function aplicarConclusoes(ids){
+  var n=0;
+  (ids||[]).forEach(function(id){
+    var p=getProject(id);
+    if(p&&p.status!=='concluido'){
+      p.status='concluido';p.progresso=100;p.atualizacoes=p.atualizacoes||[];
+      p.atualizacoes.push({data:nowISO(),texto:'Concluído pela Agenda.'});p.dataAtualizacao=nowISO();n++;
+    }
+  });
+  return n;
+}
+function agendaDriveSync(manual){
+  if(gdOcupado)return Promise.resolve();
+  gdOcupado=true;driveStatus('☁️ Sincronizando…');
+  return gdSessao().then(function(s){
+    return gdLer(s.tok,s.pasta,GD_VOLTA).then(function(d){
+      var n=(d&&Array.isArray(d.conclusoes))?aplicarConclusoes(d.conclusoes):0;
+      if(n){localStorage.setItem(STORAGE_KEY,JSON.stringify(projetos));syncAgendaBridge();render();}
+      var itens=agendaItens();
+      return gdGravar(s.tok,s.pasta,GD_IDA,{tipo:'projetos-para-agenda',geradoEm:nowISO(),itens:itens}).then(function(){
+        driveStatus('☁️ '+itens.length+' etapa(s) enviada(s)'+(n?'; '+n+' concluída(s) pela Agenda':'')+' · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+      });
+    });
+  }).catch(function(e){
+    driveStatus('⚠️ Não sincronizou ('+e.message+').'+(manual?'':' Clique em "Sincronizar com a Agenda".'),true);
+  }).then(function(){gdOcupado=false;});
+}
+var gdTimer=null;
+function agendaDriveAuto(){clearTimeout(gdTimer);gdTimer=setTimeout(function(){agendaDriveSync(false);},1500);}
 function agendaItens(){
   return projetos
     .filter(p => getChildren(p.id).length === 0 && p.status !== 'concluido' && (p.dataPlanejada || p.prazoAgenda))
@@ -1132,6 +1247,7 @@ function escapeAttr(str){ return escapeHtml(str); }
 document.getElementById('btnNovoSidebar').onclick = ()=>{ currentParentId = null; openNewModal(); };
 document.getElementById('btnExport').onclick = exportJSON;
 document.getElementById('btnToAgenda').onclick = enviarParaAgenda;
+document.getElementById('btnDriveAgenda').onclick = ()=>agendaDriveSync(true);
 document.getElementById('btnFromAgenda').onclick = ()=>document.getElementById('fileFromAgenda').click();
 document.getElementById('fileFromAgenda').onchange = e=>{ if(e.target.files[0]) receberDaAgenda(e.target.files[0]); e.target.value=''; };
 document.getElementById('btnImport').onclick = ()=> document.getElementById('fileImport').click();
